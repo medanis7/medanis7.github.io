@@ -212,6 +212,20 @@ a { color: inherit; }
   font: 400 clamp(1.1rem, 2vw, 1.5rem)/1.25 var(--font-display);
   letter-spacing: -0.01em; color: var(--text-2);
 }
+.hero__focus {
+  display: flex; flex-wrap: wrap; gap: 0.4rem 0.45rem;
+  margin-top: 0.9rem;
+  list-style: none; padding: 0;
+}
+.hero__focus li {
+  display: inline-flex; align-items: center;
+  padding: 0.22rem 0.65rem; border-radius: 999px;
+  border: 1px solid var(--line-soft);
+  background: var(--glass);
+  color: var(--muted); font-size: 0.78rem; font-weight: 500;
+  line-height: 1.35; letter-spacing: 0.01em;
+  white-space: nowrap;
+}
 .hero__creds {
   display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6rem; row-gap: 0.15rem;
   margin-top: 1.1rem; color: var(--text-2); font-weight: 500;
@@ -629,6 +643,8 @@ a.contact__item:hover { border-color: var(--cyan); background: var(--glass-stron
 @media (max-width: 640px) {
   .hero__person { gap: 1rem; margin-bottom: 1.25rem; }
   .hero__creds .sep { display: none; }
+  .hero__focus { gap: 0.35rem; margin-top: 0.8rem; }
+  .hero__focus li { font-size: 0.74rem; padding: 0.2rem 0.6rem; }
   .hero__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
   .hero__actions .btn { padding-inline: 0.75rem; font-size: 0.95rem; }
   .flow { flex-direction: column; }
