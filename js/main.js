@@ -302,7 +302,7 @@
       btn.setAttribute('aria-pressed', String(theme === 'dark'));
     }
     const meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0c1117' : '#f6f8fb');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0c1117' : '#e4e9ef');
   }
 
   function applyTheme(theme) {
@@ -451,8 +451,10 @@
   const dotsWrap = $('.carousel__dots', root);
   const prevBtn = $('[data-dir="-1"]', root);
   const nextBtn = $('[data-dir="1"]', root);
+  const hint = $('#carousel-hint');
   let cards = [];
   let cardVideoObserver = null;
+  let hintDismissed = false;
 
   const badgesHTML = (stack, limit = Infinity) => {
     const shown = stack.slice(0, limit);
@@ -589,8 +591,10 @@
   function syncControls() {
     const idx = currentIndex();
     $$('.dot', dotsWrap).forEach((d, i) => d.setAttribute('aria-current', String(i === idx)));
+    const hasMore = track.scrollLeft < track.scrollWidth - track.clientWidth - 4;
     prevBtn.disabled = track.scrollLeft <= 4;
-    nextBtn.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 4;
+    nextBtn.disabled = !hasMore;
+    if (hint) hint.classList.toggle('is-hidden', !hasMore || hintDismissed);
   }
 
   function renderProjects() {
@@ -605,6 +609,7 @@
     renderProjects();
     let ticking = false;
     track.addEventListener('scroll', () => {
+      if (track.scrollLeft > 24) hintDismissed = true;
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => { syncControls(); ticking = false; });

@@ -3,18 +3,18 @@
 :root {
   color-scheme: light;
 
-  /* Default light surfaces */
-  --bg: #f6f8fb;
-  --stage-bg: #eef3f8;
-  --glass: rgba(15, 23, 42, 0.035);
-  --glass-strong: rgba(15, 23, 42, 0.075);
-  --line: rgba(15, 23, 42, 0.17);
+  /* Default light surfaces: soft cool grey, easy on the eyes */
+  --bg: #e4e9ef;
+  --stage-bg: #d6dee8;
+  --glass: rgba(255, 255, 255, 0.46);
+  --glass-strong: rgba(255, 255, 255, 0.78);
+  --line: rgba(15, 23, 42, 0.16);
   --line-soft: rgba(15, 23, 42, 0.09);
 
   /* Text */
-  --text: #0f172a;
+  --text: #111827;
   --text-2: #334155;
-  --muted: #64748b;
+  --muted: #5f6f83;
 
   /* Accents carry meaning: cyan = data in motion, indigo = stored / modeled, emerald = insight */
   --cyan: #0e7490;
@@ -24,14 +24,14 @@
   --on-accent: #ffffff;
 
   /* Theme surfaces */
-  --header-bg: rgba(246, 248, 251, 0.82);
-  --nav-bg: rgba(246, 248, 251, 0.98);
-  --panel-bg: linear-gradient(180deg, #ffffff, #f1f5f9);
-  --panel-shadow: 0 40px 100px -36px rgba(15, 23, 42, 0.35);
-  --portrait-shadow: 0 16px 32px -18px rgba(15, 23, 42, 0.3), 0 0 0 1px rgba(14, 116, 144, 0.14);
-  --glow-1: rgba(14, 116, 144, 0.10);
-  --glow-2: rgba(79, 70, 229, 0.09);
-  --media-dot: rgba(15, 23, 42, 0.14);
+  --header-bg: rgba(228, 233, 239, 0.88);
+  --nav-bg: rgba(228, 233, 239, 0.98);
+  --panel-bg: linear-gradient(180deg, #eef2f6, #e1e7ee);
+  --panel-shadow: 0 40px 100px -36px rgba(15, 23, 42, 0.32);
+  --portrait-shadow: 0 16px 32px -18px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(14, 116, 144, 0.14);
+  --glow-1: rgba(14, 116, 144, 0.08);
+  --glow-2: rgba(79, 70, 229, 0.07);
+  --media-dot: rgba(15, 23, 42, 0.12);
 
   /* Shape */
   --r-sm: 8px;
@@ -370,6 +370,12 @@ a { color: inherit; }
 /* ---------- Sections ---------- */
 .section { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 .section__head { margin-bottom: clamp(1.75rem, 4vw, 2.75rem); }
+.section__head--projects {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem 2rem;
+}
+.section__head--projects > div { min-width: 0; }
+.section__head--projects .carousel__hint { margin-bottom: 0.35rem; }
 .section__title {
   font: 650 clamp(1.9rem, 4vw, 2.8rem)/1.1 var(--font-display);
   letter-spacing: -0.025em;
@@ -464,6 +470,25 @@ a { color: inherit; }
 
 .carousel__controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .carousel__dots { display: flex; gap: 0.4rem; }
+.carousel__hint {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.6rem; border-radius: 999px;
+  border: 1px solid var(--line-soft); background: var(--glass);
+  color: var(--muted); font-size: 0.82rem; font-weight: 600; line-height: 1.2;
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+}
+.carousel__hint.is-hidden { opacity: 0; transform: translateY(5px); visibility: hidden; pointer-events: none; }
+.swipe-arrows {
+  display: inline-flex; align-items: center; height: 16px; width: 30px;
+  color: var(--cyan); flex: none; overflow: hidden;
+}
+.swipe-arrows .icon { flex: none; }
+.swipe-arrows .icon:first-child { opacity: 0.45; animation: swipe-nudge 1.7s ease-in-out infinite; }
+.swipe-arrows .icon:last-child { margin-left: -2px; animation: swipe-nudge 1.7s ease-in-out 0.18s infinite; }
+@keyframes swipe-nudge {
+  0%, 100% { transform: translateX(-2px); opacity: 0.4; }
+  50% { transform: translateX(4px); opacity: 1; }
+}
 .dot {
   width: 30px; height: 30px; display: grid; place-items: center; padding: 0;
   border: 0; background: transparent; cursor: pointer;
@@ -787,7 +812,7 @@ a.contact__item:hover { border-color: var(--cyan); background: var(--glass-stron
   .facts { grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
   .facts > div { flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 0.6rem; }
   .carousel__buttons { display: none; }
-  .carousel__controls { justify-content: center; }
+  .carousel__controls { justify-content: center; flex-direction: column; gap: 0.65rem; }
 }
 
 @media (max-width: 560px) {
