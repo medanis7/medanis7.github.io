@@ -4,6 +4,7 @@
 
   const SHOW_PLACEHOLDERS = true;
   const STORAGE_KEY = 'portfolio-lang';
+  const THEME_KEY = 'portfolio-theme';
 
   /* ---------------------------------------------------------
      Language (EN / FR)
@@ -14,6 +15,8 @@
       metaDesc: 'Portfolio of Mohamed Anis LAOUAR, a data and analytics engineer in Algiers. Streaming and batch pipelines with Kafka, NiFi, Airflow, dbt and ClickHouse.',
       menuOpen: 'Open menu',
       menuClose: 'Close menu',
+      themeToDark: 'Switch to dark theme',
+      themeToLight: 'Switch to light theme',
       chipOne: '{n} photo or video',
       chipMany: '{n} photos & videos',
       more: '+{n} more',
@@ -36,6 +39,8 @@
       metaDesc: "Portfolio de Mohamed Anis LAOUAR, ingénieur data et analytics à Alger. Pipelines streaming et batch avec Kafka, NiFi, Airflow, dbt et ClickHouse.",
       menuOpen: 'Ouvrir le menu',
       menuClose: 'Fermer le menu',
+      themeToDark: 'Passer au thème sombre',
+      themeToLight: 'Passer au thème clair',
       chipOne: '{n} photo ou vidéo',
       chipMany: '{n} photos & vidéos',
       more: '+{n} de plus',
@@ -284,6 +289,38 @@
      --------------------------------------------------------- */
   let updateNavLabel = () => {};
 
+  const currentTheme = () =>
+    document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+
+  function syncThemeToggle() {
+    const theme = currentTheme();
+    const btn = $('#theme-toggle');
+    if (btn) {
+      const label = theme === 'dark' ? t('themeToLight') : t('themeToDark');
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+      btn.setAttribute('aria-pressed', String(theme === 'dark'));
+    }
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0c1117' : '#f6f8fb');
+  }
+
+  function applyTheme(theme) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+    syncThemeToggle();
+  }
+
+  function initTheme() {
+    syncThemeToggle();
+    const btn = $('#theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+    });
+  }
+
   function applyStatic() {
     $$('[data-en][data-fr]').forEach((el) => { el.textContent = el.dataset[lang]; });
     $$('[data-en-aria][data-fr-aria]').forEach((el) => {
@@ -300,6 +337,7 @@
       btn.setAttribute('aria-pressed', String(btn.dataset.setLang === lang));
     });
     updateNavLabel();
+    syncThemeToggle();
   }
 
   /* ---------------------------------------------------------
@@ -871,5 +909,6 @@
   initDialog();
   initNav();
   initReveal();
+  initTheme();
   initLang();
 })();
