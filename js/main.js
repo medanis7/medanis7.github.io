@@ -36,7 +36,7 @@
     },
     fr: {
       docTitle: 'LAOUAR Mohamed Anis — Ingénieur Data & Analytics',
-      metaDesc: "Portfolio de LAOUAR Mohamed Anis, ingénieur data et analytics à Alger. Pipelines streaming et batch avec Kafka, NiFi, Airflow, dbt et ClickHouse.",
+      metaDesc: "Portfolio de LAOUAR Mohamed Anis, ingénieur Data & Analytics à Alger. Pipelines de streaming et de traitement batch avec Kafka, NiFi, Airflow, dbt et ClickHouse.",
       menuOpen: 'Ouvrir le menu',
       menuClose: 'Fermer le menu',
       themeToDark: 'Passer au thème sombre',
@@ -84,11 +84,11 @@
       featured: true,
       category: {
         en: 'Big Data & Machine Learning Engineering',
-        fr: 'Big Data & Ingénierie Machine Learning'
+        fr: 'Big Data & Ingénierie du Machine Learning'
       },
       title: {
         en: 'Big Data Platform at a Telecom Company (Djezzy): POS Analytics & ML',
-        fr: 'Plateforme Big Data chez un opérateur télécom (Djezzy) : Analytique des points de vente & ML'
+        fr: 'Plateforme Big Data chez un opérateur télécom (Djezzy) : analyse des points de vente & Machine Learning'
       },
       context: {
         en: "Master's final-year project at Djezzy",
@@ -96,14 +96,14 @@
       },
       objective: {
         en: 'Analyze and predict the behavior of points of sale with big data and machine learning, to optimize performance and distribution networks.',
-        fr: "Analyser et prédire le comportement des points de vente grâce au Big Data et au Machine Learning, afin d'optimiser la performance et les réseaux de distribution."
+        fr: "Analyser et prédire le comportement des points de vente grâce au Big Data et au Machine Learning, afin d'optimiser les performances et les réseaux de distribution."
       },
       stack: ['Apache NiFi', 'Apache Kafka', 'ClickHouse', 'Apache Airflow', 'Python', 'Docker', 'XGBoost', 'K-Means'],
       flow: [
         { label: { en: 'Multi-Source Data Ingestion', fr: 'Ingestion multi-sources' }, type: 'in' },
         { label: { en: 'Event Streaming Layer', fr: "Couche de streaming d'événements" }, type: 'in' },
         { label: { en: 'Analytical Storage', fr: 'Stockage analytique' }, type: 'mid' },
-        { label: { en: 'ML Analytics & Scoring', fr: 'Analytique ML & scoring' }, type: 'out' }
+        { label: { en: 'ML Analytics & Scoring', fr: 'Analyse ML & scoring' }, type: 'out' }
       ],
       bar: {
         en: 'Orchestrated end to end by Apache Airflow, containerized with Docker',
@@ -112,35 +112,35 @@
       highlights: [
         {
           en: 'Architected and deployed a fully containerized Big Data platform covering the entire lifecycle from multi-frequency ingestion to predictive analytics.',
-          fr: "Conçu et déployé une plateforme Big Data entièrement conteneurisée couvrant tout le cycle de vie, de l'ingestion multi-fréquence à l'analytique prédictive."
+          fr: "Conçu et déployé une plateforme Big Data entièrement conteneurisée couvrant tout le cycle de vie, de l'ingestion multi-fréquence à l'analyse prédictive."
         },
         {
           en: 'Engineered a hybrid processing architecture: a Hot Path (NiFi + Kafka) for low-latency streaming alerts and a Cold Path for high-performance OLAP analytics in ClickHouse.',
-          fr: "Mis en place une architecture de traitement hybride : un Hot Path (NiFi + Kafka) pour les alertes en streaming à faible latence et un Cold Path pour l'analytique OLAP haute performance dans ClickHouse."
+          fr: "Mis en place une architecture de traitement hybride : un flux temps réel (Hot Path : NiFi + Kafka) pour les alertes en streaming à faible latence et un flux différé (Cold Path) pour l'analyse OLAP haute performance dans ClickHouse."
         },
         {
           en: 'Designed a Medallion Architecture using dbt and Kimball Star Schema modeling with SCD to preserve historical business trends.',
-          fr: "Conçu une architecture Medallion avec dbt et une modélisation en étoile de Kimball avec SCD pour préserver les tendances historiques."
+          fr: "Conçu une architecture Medallion reposant sur dbt et une modélisation en étoile de Kimball avec SCD afin de préserver les tendances historiques."
         },
         {
           en: 'Automated pipeline orchestration using Apache Airflow, incorporating retry policies, backpressure handling, SLA tracking, and real-time failure alerts.',
-          fr: "Automatisé l'orchestration des pipelines avec Apache Airflow : politiques de réessai, gestion de la contre-pression, suivi des SLA et alertes temps réel en cas d'échec."
+          fr: "Automatisé l'orchestration des pipelines avec Apache Airflow : politiques de reprise, gestion du backpressure, suivi des SLA et alertes en temps réel en cas d'échec."
         },
         {
           en: 'Built an In-Warehouse Feature Store directly in ClickHouse to drive rapid feature engineering for Machine Learning workloads.',
-          fr: "Construit un Feature Store directement dans ClickHouse pour accélérer l'ingénierie des caractéristiques des charges Machine Learning."
+          fr: "Construit un Feature Store directement dans ClickHouse pour accélérer la création de variables destinées aux modèles de Machine Learning."
         },
         {
           en: 'Deployed Machine Learning solutions to solve key business challenges: behavioral segmentation, proactive POS dormancy prediction, and transaction volume forecasting with automated concept drift detection.',
-          fr: "Déployé des solutions Machine Learning répondant à des enjeux métier clés : segmentation comportementale, prédiction proactive de dormance des points de vente et prévision du volume de transactions avec détection automatique de dérive de concept."
+          fr: "Déployé des solutions Machine Learning répondant à des enjeux métier clés : segmentation comportementale, prédiction proactive de l'inactivité des points de vente et prévision du volume des transactions, avec détection automatique de dérive conceptuelle."
         },
         {
           en: 'Surfaced actionable business intelligence through interactive Apache Superset dashboards, enabling spatial risk analysis and 7-day forward-looking forecasting.',
-          fr: "Restitué une intelligence métier exploitable via des tableaux de bord Apache Superset interactifs, avec analyse spatiale des risques et prévisions à 7 jours."
+          fr: "Créé des tableaux de bord interactifs Apache Superset pour rendre les données métier exploitables, avec analyse spatiale des risques et prévisions à 7 jours."
         }
       ],
       metrics: [
-        { value: { en: 'Full lifecycle', fr: 'Cycle complet' }, label: { en: 'ingestion to insights', fr: "de l'ingestion aux insights" } },
+        { value: { en: 'Full lifecycle', fr: 'Cycle complet' }, label: { en: 'ingestion to insights', fr: "de l'ingestion à la décision" } },
         { value: '3', label: { en: 'machine learning use cases', fr: "cas d'usage en machine learning" } },
         { value: { en: 'Batch + stream', fr: 'Batch + streaming' }, label: { en: 'ingestion modes', fr: "modes d'ingestion" } }
       ],
@@ -186,7 +186,7 @@
       ],
       bar: {
         en: 'From operational data to company performance insights',
-        fr: "Des données opérationnelles aux insights de performance de l'entreprise"
+        fr: "Des données opérationnelles aux indicateurs de performance de l'entreprise"
       },
       highlights: [
         {
@@ -231,7 +231,7 @@
       },
       stack: ['Python', 'CNN (Deep Learning)', 'Flutter', 'Firebase'],
       flow: [
-        { label: { en: 'Skin images', fr: 'Images de peau' }, type: 'in' },
+        { label: { en: 'Skin images', fr: 'Images cutanées' }, type: 'in' },
         { label: { en: 'Preprocessing', fr: 'Prétraitement' }, type: 'in' },
         { label: { en: 'CNN model (Python)', fr: 'Modèle CNN (Python)' }, type: 'mid' },
         { label: { en: 'Flutter app', fr: 'Application Flutter' }, type: 'out' }
@@ -265,7 +265,7 @@
           type: 'video',
           src: 'assets/p3_skin_safe.mp4',
           poster: 'assets/p3_skin_safe_poster.jpg',
-          caption: { en: 'Teaser', fr: 'Teaser' }
+          caption: { en: 'Teaser', fr: 'Aperçu' }
         }
       ]
     }
