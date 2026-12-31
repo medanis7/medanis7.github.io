@@ -3,108 +3,266 @@
   'use strict';
 
   const SHOW_PLACEHOLDERS = true;
+  const STORAGE_KEY = 'portfolio-lang';
+
+  /* ---------------------------------------------------------
+     Language (EN / FR)
+     --------------------------------------------------------- */
+  const UI = {
+    en: {
+      docTitle: 'Mohamed Anis LAOUAR — Data & Analytics Engineer',
+      metaDesc: 'Portfolio of Mohamed Anis LAOUAR, a data and analytics engineer in Algiers. Streaming and batch pipelines with Kafka, NiFi, Airflow, dbt and ClickHouse.',
+      menuOpen: 'Open menu',
+      menuClose: 'Close menu',
+      chipOne: '{n} photo or video',
+      chipMany: '{n} photos & videos',
+      more: '+{n} more',
+      viewDetails: 'View project details',
+      cardAria: '{i} of {n}: {title}',
+      showProject: 'Show project {i}: {title}',
+      galleryRegion: '{title}: photos and videos',
+      galleryPrev: 'Previous image or video',
+      galleryNext: 'Next image or video',
+      galleryDots: 'Choose an image or video',
+      galleryItem: 'Show item {i} of {n}',
+      arch: 'Architecture',
+      archAria: 'Architecture: {flow}',
+      flowThen: 'then',
+      videoOf: 'Video of {title}',
+      placeholderHint: 'Placeholder: add your file in js/main.js'
+    },
+    fr: {
+      docTitle: 'Mohamed Anis LAOUAR — Ingénieur Data & Analytics',
+      metaDesc: "Portfolio de Mohamed Anis LAOUAR, ingénieur data et analytics à Alger. Pipelines streaming et batch avec Kafka, NiFi, Airflow, dbt et ClickHouse.",
+      menuOpen: 'Ouvrir le menu',
+      menuClose: 'Fermer le menu',
+      chipOne: '{n} photo ou vidéo',
+      chipMany: '{n} photos & vidéos',
+      more: '+{n} de plus',
+      viewDetails: 'Voir les détails du projet',
+      cardAria: '{i} sur {n} : {title}',
+      showProject: 'Afficher le projet {i} : {title}',
+      galleryRegion: '{title} : photos et vidéos',
+      galleryPrev: 'Image ou vidéo précédente',
+      galleryNext: 'Image ou vidéo suivante',
+      galleryDots: 'Choisir une image ou une vidéo',
+      galleryItem: 'Afficher l’élément {i} sur {n}',
+      arch: 'Architecture',
+      archAria: 'Architecture : {flow}',
+      flowThen: 'puis',
+      videoOf: 'Vidéo de {title}',
+      placeholderHint: 'Emplacement vide : ajoutez votre fichier dans js/main.js'
+    }
+  };
+
+  let storedLang = null;
+  try { storedLang = localStorage.getItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+  const browserFr = (navigator.language || '').toLowerCase().startsWith('fr');
+  let lang = storedLang === 'fr' || storedLang === 'en' ? storedLang : (browserFr ? 'fr' : 'en');
+
+  const t = (key, vars) => {
+    let str = (UI[lang] && UI[lang][key]) ?? UI.en[key] ?? key;
+    if (vars) str = str.replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? vars[k] : ''));
+    return str;
+  };
+
+  const T = (value) => {
+    if (value == null) return '';
+    if (typeof value === 'string') return value;
+    return value[lang] ?? value.en ?? '';
+  };
 
   /* flow.type: 'in' (cyan) | 'mid' (indigo) | 'out' (emerald) */
   const PROJECTS = [
     {
       id: 'djezzy-big-data-ml',
       accent: 'indigo',
-      category: 'Big Data & Machine Learning Engineering',
-      title: 'Big Data Platform at a Telecom Company (Djezzy): POS Analytics & ML',
-      context: "Master's final-year project at Djezzy",
-      objective: 'Analyze and predict the behavior of points of sale with big data and machine learning, to optimize performance and distribution networks.',
+      featured: true,
+      category: {
+        en: 'Big Data & Machine Learning Engineering',
+        fr: 'Big Data & Ingénierie Machine Learning'
+      },
+      title: {
+        en: 'Big Data Platform at a Telecom Company (Djezzy): POS Analytics & ML',
+        fr: 'Plateforme Big Data chez un opérateur télécom (Djezzy) : Analytique des points de vente & ML'
+      },
+      context: {
+        en: "Master's final-year project at Djezzy",
+        fr: "Projet de fin d'études de Master chez Djezzy"
+      },
+      objective: {
+        en: 'Analyze and predict the behavior of points of sale with big data and machine learning, to optimize performance and distribution networks.',
+        fr: "Analyser et prédire le comportement des points de vente grâce au Big Data et au Machine Learning, afin d'optimiser la performance et les réseaux de distribution."
+      },
       stack: ['Apache NiFi', 'Apache Kafka', 'ClickHouse', 'Apache Airflow', 'Python', 'Docker', 'XGBoost', 'K-Means'],
       flow: [
-  { label: 'Multi-Source Data Ingestion', type: 'in' },
-  { label: 'Event Streaming Layer', type: 'in' },
-  { label: 'Analytical Storage', type: 'mid' },
-  { label: 'ML Analytics & Scoring', type: 'out' }
-            ],
-      bar: 'Orchestrated end to end by Apache Airflow, containerized with Docker',
+        { label: { en: 'Multi-Source Data Ingestion', fr: 'Ingestion multi-sources' }, type: 'in' },
+        { label: { en: 'Event Streaming Layer', fr: "Couche de streaming d'événements" }, type: 'in' },
+        { label: { en: 'Analytical Storage', fr: 'Stockage analytique' }, type: 'mid' },
+        { label: { en: 'ML Analytics & Scoring', fr: 'Analytique ML & scoring' }, type: 'out' }
+      ],
+      bar: {
+        en: 'Orchestrated end to end by Apache Airflow, containerized with Docker',
+        fr: 'Orchestré de bout en bout par Apache Airflow, conteneurisé avec Docker'
+      },
       highlights: [
-  'Architected and deployed a fully containerized Big Data platform covering the entire lifecycle from multi-frequency ingestion to predictive analytics.',
-  'Engineered a hybrid processing architecture: a Hot Path (NiFi + Kafka) for low-latency streaming alerts and a Cold Path for high-performance OLAP analytics in ClickHouse.',
-  'Designed a Medallion Architecture using dbt and Kimball Star Schema modeling with SCD to preserve historical business trends.',
-  'Automated pipeline orchestration using Apache Airflow, incorporating retry policies, backpressure handling, SLA tracking, and real-time failure alerts.',
-  'Built an In-Warehouse Feature Store directly in ClickHouse to drive rapid feature engineering for Machine Learning workloads.',
-  'Deployed Machine Learning solutions to solve key business challenges: behavioral segmentation, proactive POS dormancy prediction, and transaction volume forecasting with automated concept drift detection.',
-  'Surfaced actionable business intelligence through interactive Apache Superset dashboards, enabling spatial risk analysis and 7-day forward-looking forecasting.'
-],
+        {
+          en: 'Architected and deployed a fully containerized Big Data platform covering the entire lifecycle from multi-frequency ingestion to predictive analytics.',
+          fr: "Conçu et déployé une plateforme Big Data entièrement conteneurisée couvrant tout le cycle de vie, de l'ingestion multi-fréquence à l'analytique prédictive."
+        },
+        {
+          en: 'Engineered a hybrid processing architecture: a Hot Path (NiFi + Kafka) for low-latency streaming alerts and a Cold Path for high-performance OLAP analytics in ClickHouse.',
+          fr: "Mis en place une architecture de traitement hybride : un Hot Path (NiFi + Kafka) pour les alertes en streaming à faible latence et un Cold Path pour l'analytique OLAP haute performance dans ClickHouse."
+        },
+        {
+          en: 'Designed a Medallion Architecture using dbt and Kimball Star Schema modeling with SCD to preserve historical business trends.',
+          fr: "Conçu une architecture Medallion avec dbt et une modélisation en étoile de Kimball avec SCD pour préserver les tendances historiques."
+        },
+        {
+          en: 'Automated pipeline orchestration using Apache Airflow, incorporating retry policies, backpressure handling, SLA tracking, and real-time failure alerts.',
+          fr: "Automatisé l'orchestration des pipelines avec Apache Airflow : politiques de réessai, gestion de la contre-pression, suivi des SLA et alertes temps réel en cas d'échec."
+        },
+        {
+          en: 'Built an In-Warehouse Feature Store directly in ClickHouse to drive rapid feature engineering for Machine Learning workloads.',
+          fr: "Construit un Feature Store directement dans ClickHouse pour accélérer l'ingénierie des caractéristiques des charges Machine Learning."
+        },
+        {
+          en: 'Deployed Machine Learning solutions to solve key business challenges: behavioral segmentation, proactive POS dormancy prediction, and transaction volume forecasting with automated concept drift detection.',
+          fr: "Déployé des solutions Machine Learning répondant à des enjeux métier clés : segmentation comportementale, prédiction proactive de dormance des points de vente et prévision du volume de transactions avec détection automatique de dérive de concept."
+        },
+        {
+          en: 'Surfaced actionable business intelligence through interactive Apache Superset dashboards, enabling spatial risk analysis and 7-day forward-looking forecasting.',
+          fr: "Restitué une intelligence métier exploitable via des tableaux de bord Apache Superset interactifs, avec analyse spatiale des risques et prévisions à 7 jours."
+        }
+      ],
       metrics: [
-        { value: 'Full lifecycle', label: 'ingestion to insights' },
-        { value: '3', label: 'machine learning use cases' },
-        { value: 'Batch + stream', label: 'ingestion modes' }
+        { value: { en: 'Full lifecycle', fr: 'Cycle complet' }, label: { en: 'ingestion to insights', fr: "de l'ingestion aux insights" } },
+        { value: '3', label: { en: 'machine learning use cases', fr: "cas d'usage en machine learning" } },
+        { value: { en: 'Batch + stream', fr: 'Batch + streaming' }, label: { en: 'ingestion modes', fr: "modes d'ingestion" } }
       ],
       links: [],
-      cover: null,
+      featuredVideo: 'assets/djezzy_case_study.mp4',
+      videoBadge: { en: 'Case study · 72s', fr: 'Étude de cas · 72 s' },
+      featuredVideoCaption: {
+        en: 'Djezzy case study — 72s overview',
+        fr: 'Étude de cas Djezzy — présentation en 72 s'
+      },
       gallery: [
-        { type: 'image', src: 'assets/p1_global_arch.png', alt: 'Global architecture', caption: 'Global architecture' },
-       
-        { type: 'image', src: 'assets/p1_medallion.png', alt: 'Medallion architecture', caption: 'Medallion architecture' },
+        { type: 'image', src: 'assets/p1_global_arch.png', alt: { en: 'Global architecture', fr: 'Architecture globale' }, caption: { en: 'Global architecture', fr: 'Architecture globale' } },
+        { type: 'image', src: 'assets/p1_medallion.png', alt: { en: 'Medallion architecture', fr: 'Architecture Medallion' }, caption: { en: 'Medallion architecture', fr: 'Architecture Medallion' } }
       ]
     },
     {
       id: 'data-warehouse-bi',
       accent: 'cyan',
-      category: 'Data Warehousing & Business Intelligence',
-      title: 'Data Warehouse & Business Intelligence',
-      context: 'Personal project',
-      objective: 'Design a data warehouse and interactive dashboards to analyze company performance.',
-      stack: ['Data warehouse', 'Dimensional modeling', 'ETL', 'Interactive dashboards'],
-      flow: [
-        { label: 'Source data', type: 'in' },
-        { label: 'ETL processes', type: 'in' },
-        { label: 'Dimensional warehouse', type: 'mid' },
-        { label: 'Interactive dashboards', type: 'out' }
+      category: {
+        en: 'Data Warehousing & Business Intelligence',
+        fr: 'Entreposage de données & Business Intelligence'
+      },
+      title: {
+        en: 'Data Warehouse & Business Intelligence',
+        fr: 'Entrepôt de données & Business Intelligence'
+      },
+      context: { en: 'Personal project', fr: 'Projet personnel' },
+      objective: {
+        en: 'Design a data warehouse and interactive dashboards to analyze company performance.',
+        fr: "Concevoir un entrepôt de données et des tableaux de bord interactifs pour analyser la performance de l'entreprise."
+      },
+      stack: [
+        { en: 'Data warehouse', fr: 'Entrepôt de données' },
+        { en: 'Dimensional modeling', fr: 'Modélisation dimensionnelle' },
+        'ETL',
+        { en: 'Interactive dashboards', fr: 'Tableaux de bord interactifs' }
       ],
-      bar: 'From operational data to company performance insights',
+      flow: [
+        { label: { en: 'Source data', fr: 'Données sources' }, type: 'in' },
+        { label: { en: 'ETL processes', fr: 'Processus ETL' }, type: 'in' },
+        { label: { en: 'Dimensional warehouse', fr: 'Entrepôt dimensionnel' }, type: 'mid' },
+        { label: { en: 'Interactive dashboards', fr: 'Tableaux de bord interactifs' }, type: 'out' }
+      ],
+      bar: {
+        en: 'From operational data to company performance insights',
+        fr: "Des données opérationnelles aux insights de performance de l'entreprise"
+      },
       highlights: [
-        'Designed a data warehouse based on dimensional modeling.',
-        'Implemented ETL processes to load and prepare the data.',
-        'Developed interactive dashboards to analyze company performance.'
+        {
+          en: 'Designed a data warehouse based on dimensional modeling.',
+          fr: 'Conçu un entrepôt de données reposant sur la modélisation dimensionnelle.'
+        },
+        {
+          en: 'Implemented ETL processes to load and prepare the data.',
+          fr: 'Mis en œuvre des processus ETL pour charger et préparer les données.'
+        },
+        {
+          en: 'Developed interactive dashboards to analyze company performance.',
+          fr: "Développé des tableaux de bord interactifs pour analyser la performance de l'entreprise."
+        }
       ],
       metrics: [
-        { value: 'Dimensional', label: 'data model' },
-        { value: 'ETL', label: 'loading processes' },
-        { value: 'Interactive', label: 'dashboards' }
+        { value: { en: 'Dimensional', fr: 'Dimensionnel' }, label: { en: 'data model', fr: 'modèle de données' } },
+        { value: 'ETL', label: { en: 'loading processes', fr: 'processus de chargement' } },
+        { value: { en: 'Interactive', fr: 'Interactifs' }, label: { en: 'dashboards', fr: 'tableaux de bord' } }
       ],
-      links: [{ label: 'View on GitHub', href: 'https://github.com/medanis7/BI-Project.git' }],
-      cover: null,
+      links: [{ label: { en: 'View on GitHub', fr: 'Voir sur GitHub' }, href: 'https://github.com/medanis7/BI-Project.git' }],
       gallery: [
-       { type: 'image', src: 'assets/p2_dashboard1.png', alt: 'Medallion architecture', caption: 'Medallion architecture' },
-       { type: 'image', src: 'assets/p2_dashboard2.png', alt: 'Medallion architecture', caption: 'Medallion architecture' },
+        { type: 'image', src: 'assets/p2_dashboard1.png', alt: { en: 'Business intelligence dashboard 1', fr: 'Tableau de bord décisionnel 1' }, caption: { en: 'Dashboard 1', fr: 'Tableau de bord 1' } },
+        { type: 'image', src: 'assets/p2_dashboard2.png', alt: { en: 'Business intelligence dashboard 2', fr: 'Tableau de bord décisionnel 2' }, caption: { en: 'Dashboard 2', fr: 'Tableau de bord 2' } }
       ]
     },
     {
       id: 'skin-safe',
       accent: 'emerald',
-      category: 'Deep Learning & Mobile Development',
-      title: 'Skin Safe: skin cancer detection with deep learning',
-      context: "Bachelor's final-year project",
-      objective: 'A mobile app that detects skin cancer from images using a convolutional neural network.',
+      category: {
+        en: 'Deep Learning & Mobile Development',
+        fr: 'Deep Learning & Développement mobile'
+      },
+      title: {
+        en: 'Skin Safe: skin cancer detection with deep learning',
+        fr: 'Skin Safe : détection du cancer de la peau par apprentissage profond'
+      },
+      context: { en: "Bachelor's final-year project", fr: "Projet de fin d'études de Licence" },
+      objective: {
+        en: 'A mobile app that detects skin cancer from images using a convolutional neural network.',
+        fr: 'Une application mobile qui détecte le cancer de la peau à partir d’images grâce à un réseau de neurones convolutif.'
+      },
       stack: ['Python', 'CNN (Deep Learning)', 'Flutter', 'Firebase'],
       flow: [
-        { label: 'Skin images', type: 'in' },
-        { label: 'Preprocessing', type: 'in' },
-        { label: 'CNN model (Python)', type: 'mid' },
-        { label: 'Flutter app', type: 'out' }
+        { label: { en: 'Skin images', fr: 'Images de peau' }, type: 'in' },
+        { label: { en: 'Preprocessing', fr: 'Prétraitement' }, type: 'in' },
+        { label: { en: 'CNN model (Python)', fr: 'Modèle CNN (Python)' }, type: 'mid' },
+        { label: { en: 'Flutter app', fr: 'Application Flutter' }, type: 'out' }
       ],
-      bar: 'User authentication and data storage on Firebase',
+      bar: {
+        en: 'User authentication and data storage on Firebase',
+        fr: 'Authentification utilisateur et stockage des données sur Firebase'
+      },
       highlights: [
-        'Designed and developed a mobile application that integrates an image classification model for skin cancer detection.',
-        'Preprocessed the images, then trained and evaluated the convolutional neural network in Python.',
-        'Integrated the model into a Flutter application with user authentication and data storage on Firebase.'
+        {
+          en: 'Designed and developed a mobile application that integrates an image classification model for skin cancer detection.',
+          fr: "Conçu et développé une application mobile intégrant un modèle de classification d'images pour la détection du cancer de la peau."
+        },
+        {
+          en: 'Preprocessed the images, then trained and evaluated the convolutional neural network in Python.',
+          fr: 'Prétraité les images, puis entraîné et évalué le réseau de neurones convolutif en Python.'
+        },
+        {
+          en: 'Integrated the model into a Flutter application with user authentication and data storage on Firebase.',
+          fr: "Intégré le modèle dans une application Flutter avec authentification utilisateur et stockage des données sur Firebase."
+        }
       ],
       metrics: [
-        { value: 'CNN', label: 'image classification' },
-        { value: 'Flutter', label: 'mobile app' },
-        { value: 'Firebase', label: 'auth and storage' }
+        { value: 'CNN', label: { en: 'image classification', fr: "classification d'images" } },
+        { value: 'Flutter', label: { en: 'mobile app', fr: 'application mobile' } },
+        { value: 'Firebase', label: { en: 'auth and storage', fr: 'authentification et stockage' } }
       ],
-      links: [{ label: 'View on Kaggle', href: 'https://www.kaggle.com/code/anismd7/notebook5f697ff691' }],
-      cover: null,
+      links: [{ label: { en: 'View on Kaggle', fr: 'Voir sur Kaggle' }, href: 'https://www.kaggle.com/code/anismd7/notebook5f697ff691' }],
       gallery: [
-        { type: 'video', src: 'assets/p3_skin_safe.mp4', poster: 'assets/p3_skin_safe_poster.jpg', caption: 'Teaser' },
-
+        {
+          type: 'video',
+          src: 'assets/p3_skin_safe.mp4',
+          poster: 'assets/p3_skin_safe_poster.jpg',
+          caption: { en: 'Teaser', fr: 'Teaser' }
+        }
       ]
     }
   ];
@@ -122,25 +280,49 @@
   const galleryOf = (p) => (p.gallery || []).filter((g) => SHOW_PLACEHOLDERS || g.type !== 'placeholder');
 
   /* ---------------------------------------------------------
+     Static text / attributes
+     --------------------------------------------------------- */
+  let updateNavLabel = () => {};
+
+  function applyStatic() {
+    $$('[data-en][data-fr]').forEach((el) => { el.textContent = el.dataset[lang]; });
+    $$('[data-en-aria][data-fr-aria]').forEach((el) => {
+      el.setAttribute('aria-label', lang === 'fr' ? el.dataset.frAria : el.dataset.enAria);
+    });
+    $$('[data-en-alt][data-fr-alt]').forEach((el) => {
+      el.setAttribute('alt', lang === 'fr' ? el.dataset.frAlt : el.dataset.enAlt);
+    });
+    document.documentElement.lang = lang;
+    document.title = t('docTitle');
+    const meta = $('meta[name="description"]');
+    if (meta) meta.setAttribute('content', t('metaDesc'));
+    $$('.lang-btn').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.setLang === lang));
+    });
+    updateNavLabel();
+  }
+
+  /* ---------------------------------------------------------
      Media pieces
      --------------------------------------------------------- */
   function diagramEl(p) {
     const el = document.createElement('div');
     el.className = 'media';
+    const labels = p.flow.map((n) => T(n.label));
     el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', 'Architecture: ' + p.flow.map((n) => n.label).join(', then '));
+    el.setAttribute('aria-label', t('archAria', { flow: labels.join(', ' + t('flowThen') + ' ') }));
     const nodes = p.flow
       .map((n, i) =>
-        `${i ? `<span class="flow__sep" aria-hidden="true">${icon('chevron-right', 16)}</span>` : ''}<span class="node node--${n.type}">${n.label}</span>`)
+        `${i ? `<span class="flow__sep" aria-hidden="true">${icon('chevron-right', 16)}</span>` : ''}<span class="node node--${n.type}">${T(n.label)}</span>`)
       .join('');
-    el.innerHTML = `<div class="media__inner"><div class="flow">${nodes}</div>${p.bar ? `<p class="flow__bar">${p.bar}</p>` : ''}</div>`;
+    el.innerHTML = `<div class="media__inner"><div class="flow">${nodes}</div>${p.bar ? `<p class="flow__bar">${T(p.bar)}</p>` : ''}</div>`;
     return el;
   }
 
   function imageEl(item, fallbackAlt) {
     const img = document.createElement('img');
     img.src = item.src;
-    img.alt = item.alt || fallbackAlt;
+    img.alt = T(item.alt) || fallbackAlt || '';
     img.loading = 'lazy';
     img.draggable = false;
     return img;
@@ -153,26 +335,70 @@
     v.controls = true;
     v.playsInline = true;
     v.preload = 'metadata';
-    v.setAttribute('aria-label', item.alt || item.caption || fallbackLabel);
+    v.setAttribute('playsinline', '');
+    if (item.autoplay) {
+      v.autoplay = true;
+      v.muted = true;
+      v.loop = true;
+      v.dataset.autoplay = 'true';
+      v.setAttribute('autoplay', '');
+      v.setAttribute('muted', '');
+      v.setAttribute('loop', '');
+    }
+    v.setAttribute('aria-label', T(item.alt) || T(item.caption) || fallbackLabel);
+    return v;
+  }
+
+  function cardVideoEl(src, label) {
+    const v = document.createElement('video');
+    v.className = 'card__video';
+    v.src = src;
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.autoplay = true;
+    v.preload = 'metadata';
+    v.tabIndex = -1;
+    v.setAttribute('muted', '');
+    v.setAttribute('loop', '');
+    v.setAttribute('playsinline', '');
+    v.setAttribute('autoplay', '');
+    v.setAttribute('aria-hidden', 'true');
+    v.title = label;
     return v;
   }
 
   function placeholderEl(item) {
     const el = document.createElement('div');
     el.className = 'slide-ph';
-    el.innerHTML = `${icon('image', 40)}<p class="slide-ph__title">${item.caption || 'Image or video'}</p><p class="slide-ph__hint">Placeholder: add your file in js/main.js</p>`;
+    el.innerHTML = `${icon('image', 40)}<p class="slide-ph__title">${T(item.caption) || 'Image or video'}</p><p class="slide-ph__hint">${t('placeholderHint')}</p>`;
     return el;
   }
 
-  /* Card media: your cover image, or the generated diagram */
+  /* Card media: featured video, your cover image, or the generated diagram */
   function buildCardMedia(p) {
+    if (p.featuredVideo) {
+      const wrap = document.createElement('div');
+      wrap.className = 'media media--file media--video';
+      const inner = document.createElement('div');
+      inner.className = 'media__inner';
+      inner.append(cardVideoEl(p.featuredVideo, T(p.featuredVideoCaption)));
+      const shade = document.createElement('span');
+      shade.className = 'media__shade';
+      shade.setAttribute('aria-hidden', 'true');
+      const badge = document.createElement('span');
+      badge.className = 'video-badge';
+      badge.innerHTML = `${icon('play', 12)} ${T(p.videoBadge)}`;
+      wrap.append(inner, shade, badge);
+      return wrap;
+    }
     if (p.cover) {
       const wrap = document.createElement('div');
       wrap.className = 'media media--file';
       const inner = document.createElement('div');
       inner.className = 'media__inner';
       inner.style.height = '100%';
-      inner.append(imageEl(p.cover, p.title));
+      inner.append(imageEl(p.cover, T(p.title)));
       wrap.append(inner);
       return wrap;
     }
@@ -188,33 +414,39 @@
   const prevBtn = $('[data-dir="-1"]', root);
   const nextBtn = $('[data-dir="1"]', root);
   let cards = [];
+  let cardVideoObserver = null;
 
   const badgesHTML = (stack, limit = Infinity) => {
     const shown = stack.slice(0, limit);
     const extra = stack.length - shown.length;
-    return shown.map((t) => `<li class="badge">${t}</li>`).join('')
-      + (extra > 0 ? `<li class="badge">+${extra} more</li>` : '');
+    return shown.map((tag) => `<li class="badge">${T(tag)}</li>`).join('')
+      + (extra > 0 ? `<li class="badge">${t('more', { n: extra })}</li>` : '');
   };
   const factsHTML = (metrics) =>
-    metrics.map((m) => `<div><dt>${m.label}</dt><dd>${m.value}</dd></div>`).join('');
+    metrics.map((m) => `<div><dt>${T(m.label)}</dt><dd>${T(m.value)}</dd></div>`).join('');
 
   function buildCards() {
+    track.replaceChildren();
+    dotsWrap.replaceChildren();
+    cards = [];
+
     PROJECTS.forEach((p, i) => {
       const card = document.createElement('article');
-      card.className = 'card';
+      card.className = 'card' + (p.featured ? ' card--featured' : '');
       card.dataset.accent = p.accent;
       card.setAttribute('role', 'group');
       card.setAttribute('aria-roledescription', 'slide');
-      card.setAttribute('aria-label', `${i + 1} of ${PROJECTS.length}: ${p.title}`);
+      card.setAttribute('aria-label', t('cardAria', { i: i + 1, n: PROJECTS.length, title: T(p.title) }));
 
       const media = document.createElement('div');
       media.className = 'card__media';
       media.append(buildCardMedia(p));
-      const extras = galleryOf(p).length;
+
+      const extras = galleryOf(p).length + (p.featuredVideo ? 1 : 0);
       if (extras) {
         const chip = document.createElement('span');
         chip.className = 'media-chip';
-        chip.innerHTML = `${icon('image', 15)} ${extras} ${extras === 1 ? 'photo or video' : 'photos & videos'}`;
+        chip.innerHTML = `${icon('image', 15)} ${t(extras === 1 ? 'chipOne' : 'chipMany', { n: extras })}`;
         media.append(chip);
       }
       media.addEventListener('click', () => openProject(i, card));
@@ -222,12 +454,12 @@
       const body = document.createElement('div');
       body.className = 'card__body';
       body.innerHTML = `
-        <p class="category">${p.category}</p>
-        <h3 class="card__title">${p.title}</h3>
-        <p class="card__objective">${p.objective}</p>
-        <ul class="badges" aria-label="Technology stack">${badgesHTML(p.stack, 5)}</ul>
+        <p class="category">${T(p.category)}</p>
+        <h3 class="card__title">${T(p.title)}</h3>
+        <p class="card__objective">${T(p.objective)}</p>
+        <ul class="badges" aria-label="${lang === 'fr' ? 'Stack technique' : 'Technology stack'}">${badgesHTML(p.stack, 5)}</ul>
         <dl class="facts">${factsHTML(p.metrics)}</dl>
-        <div class="card__cta"><button class="btn btn--primary" type="button">View project details</button></div>`;
+        <div class="card__cta"><button class="btn btn--primary" type="button">${t('viewDetails')}</button></div>`;
       $('button', body).addEventListener('click', () => openProject(i, card));
 
       card.append(media, body);
@@ -236,17 +468,70 @@
       const dot = document.createElement('button');
       dot.type = 'button';
       dot.className = 'dot';
-      dot.setAttribute('aria-label', `Show project ${i + 1}: ${p.title}`);
+      dot.setAttribute('aria-label', t('showProject', { i: i + 1, title: T(p.title) }));
       dot.addEventListener('click', () => goTo(i));
       dotsWrap.append(dot);
     });
     cards = $$('.card', track);
   }
 
+  function setupCardVideoObserver() {
+    if (cardVideoObserver) {
+      cardVideoObserver.disconnect();
+      cardVideoObserver = null;
+    }
+    const vids = $$('.card__video', track);
+    if (!vids.length) return;
+
+    if (reduceMotion.matches) {
+      vids.forEach((v) => {
+        v.autoplay = false;
+        v.removeAttribute('autoplay');
+        v.controls = true;
+        v.setAttribute('aria-hidden', 'false');
+      });
+      return;
+    }
+
+    cardVideoObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const v = entry.target;
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
+          if (!dlg.open) {
+            const play = v.play();
+            if (play && play.catch) play.catch(() => {});
+          }
+        } else {
+          v.pause();
+        }
+      });
+    }, { threshold: [0, 0.25, 0.55, 0.8] });
+    vids.forEach((v) => cardVideoObserver.observe(v));
+  }
+
+  function pauseCardVideos() {
+    $$('.card__video', track).forEach((v) => v.pause());
+  }
+
+  function resumeVisibleCardVideos() {
+    if (reduceMotion.matches) return;
+    $$('.card__video', track).forEach((v) => {
+      const r = v.getBoundingClientRect();
+      const visibleW = Math.max(0, Math.min(r.right, window.innerWidth) - Math.max(r.left, 0));
+      const visibleH = Math.max(0, Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0));
+      const ratio = r.width && r.height ? (visibleW * visibleH) / (r.width * r.height) : 0;
+      if (ratio >= 0.55) {
+        const play = v.play();
+        if (play && play.catch) play.catch(() => {});
+      }
+    });
+  }
+
   const padLeft = () => parseFloat(getComputedStyle(track).paddingLeft) || 0;
   const cardLeft = (i) => cards[i].offsetLeft - padLeft();
 
   function currentIndex() {
+    if (!cards.length) return 0;
     const max = track.scrollWidth - track.clientWidth;
     if (track.scrollLeft >= max - 4) return cards.length - 1;
     let best = 0, bestDist = Infinity;
@@ -258,6 +543,7 @@
   }
 
   function goTo(i, behavior = smooth()) {
+    if (!cards.length) return;
     const idx = Math.max(0, Math.min(cards.length - 1, i));
     track.scrollTo({ left: cardLeft(idx), behavior });
   }
@@ -269,8 +555,16 @@
     nextBtn.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 4;
   }
 
-  function initCarousel() {
+  function renderProjects() {
+    const idx = cards.length ? currentIndex() : 0;
     buildCards();
+    setupCardVideoObserver();
+    syncControls();
+    if (idx) requestAnimationFrame(() => goTo(idx, 'auto'));
+  }
+
+  function initCarousel() {
+    renderProjects();
     let ticking = false;
     track.addEventListener('scroll', () => {
       if (ticking) return;
@@ -323,15 +617,24 @@
      --------------------------------------------------------- */
   function buildGallery(p) {
     const slides = [];
+    if (p.featuredVideo) {
+      slides.push({
+        type: 'video',
+        src: p.featuredVideo,
+        caption: p.featuredVideoCaption,
+        alt: p.featuredVideoCaption,
+        autoplay: true
+      });
+    }
     if (p.cover) slides.push({ type: 'image', src: p.cover.src, alt: p.cover.alt, caption: p.cover.caption });
-    slides.push({ type: 'diagram', caption: 'Architecture' });
     slides.push(...galleryOf(p));
+    slides.push({ type: 'diagram', caption: { en: 'Architecture', fr: 'Architecture' } });
 
     const g = document.createElement('div');
-    g.className = 'gallery';
+    g.className = 'gallery' + (p.featured ? ' gallery--featured' : '');
     g.setAttribute('role', 'region');
     g.setAttribute('aria-roledescription', 'carousel');
-    g.setAttribute('aria-label', `${p.title}: photos and videos`);
+    g.setAttribute('aria-label', t('galleryRegion', { title: T(p.title) }));
 
     const gTrack = document.createElement('div');
     gTrack.className = 'gallery__track';
@@ -339,18 +642,19 @@
 
     slides.forEach((s, i) => {
       const slide = document.createElement('div');
-      slide.className = 'gallery__slide';
+      slide.className = 'gallery__slide' + (s.type === 'video' && s.autoplay ? ' gallery__slide--video' : '');
       slide.setAttribute('role', 'group');
       slide.setAttribute('aria-roledescription', 'slide');
-      slide.setAttribute('aria-label', `${i + 1} of ${slides.length}`);
-      if (s.type === 'image') slide.append(imageEl(s, p.title));
-      else if (s.type === 'video') slide.append(videoEl(s, `Video of ${p.title}`));
+      slide.setAttribute('aria-label', `${i + 1} / ${slides.length}`);
+      if (s.type === 'image') slide.append(imageEl(s, T(p.title)));
+      else if (s.type === 'video') slide.append(videoEl(s, t('videoOf', { title: T(p.title) })));
       else if (s.type === 'placeholder') slide.append(placeholderEl(s));
       else slide.append(diagramEl(p));
-      if (s.caption && s.type !== 'placeholder' && s.type !== 'diagram') {
+      const capText = T(s.caption);
+      if (capText && s.type !== 'placeholder' && s.type !== 'diagram') {
         const cap = document.createElement('p');
         cap.className = 'gallery__caption';
-        cap.textContent = s.caption;
+        cap.textContent = capText;
         slide.append(cap);
       }
       gTrack.append(slide);
@@ -360,11 +664,11 @@
     if (slides.length > 1) {
       const prev = document.createElement('button');
       prev.type = 'button'; prev.className = 'gallery__nav gallery__nav--prev';
-      prev.setAttribute('aria-label', 'Previous image or video');
+      prev.setAttribute('aria-label', t('galleryPrev'));
       prev.innerHTML = icon('chevron-left', 20);
       const next = document.createElement('button');
       next.type = 'button'; next.className = 'gallery__nav gallery__nav--next';
-      next.setAttribute('aria-label', 'Next image or video');
+      next.setAttribute('aria-label', t('galleryNext'));
       next.innerHTML = icon('chevron-right', 20);
 
       const bar = document.createElement('div');
@@ -372,14 +676,14 @@
       const dots = document.createElement('div');
       dots.className = 'carousel__dots';
       dots.setAttribute('role', 'group');
-      dots.setAttribute('aria-label', 'Choose an image or video');
+      dots.setAttribute('aria-label', t('galleryDots'));
       const count = document.createElement('span');
       count.className = 'gallery__count';
       count.setAttribute('aria-hidden', 'true');
       slides.forEach((_, i) => {
         const d = document.createElement('button');
         d.type = 'button'; d.className = 'dot';
-        d.setAttribute('aria-label', `Show item ${i + 1} of ${slides.length}`);
+        d.setAttribute('aria-label', t('galleryItem', { i: i + 1, n: slides.length }));
         d.addEventListener('click', () => go(i));
         dots.append(d);
       });
@@ -394,10 +698,18 @@
         count.textContent = `${i + 1} / ${slides.length}`;
         prev.disabled = i === 0;
         next.disabled = i === slides.length - 1;
-        $$('video', gTrack).forEach((v, k) => { if (v.closest('.gallery__slide') !== gTrack.children[i]) v.pause(); });
+        const activeSlide = gTrack.children[i];
+        $$('video', gTrack).forEach((v) => {
+          if (v.closest('.gallery__slide') !== activeSlide) {
+            v.pause();
+          } else if (v.dataset.autoplay === 'true' && dlg.open) {
+            const play = v.play();
+            if (play && play.catch) play.catch(() => {});
+          }
+        });
       };
-      let t = 0;
-      gTrack.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(sync); }, { passive: true });
+      let tm = 0;
+      gTrack.addEventListener('scroll', () => { cancelAnimationFrame(tm); tm = requestAnimationFrame(sync); }, { passive: true });
       prev.addEventListener('click', () => go(idx() - 1));
       next.addEventListener('click', () => go(idx() + 1));
       gTrack.addEventListener('keydown', (e) => {
@@ -410,6 +722,14 @@
     return g;
   }
 
+  function playActiveGalleryVideo() {
+    const v = $('.gallery__slide video[data-autoplay="true"]', dlg);
+    if (v) {
+      const play = v.play();
+      if (play && play.catch) play.catch(() => {});
+    }
+  }
+
   /* ---------------------------------------------------------
      Project dialog
      --------------------------------------------------------- */
@@ -417,21 +737,24 @@
 
   function openProject(i, trigger) {
     const p = PROJECTS[i];
+    pauseCardVideos();
     $('.modal__panel', dlg).dataset.accent = p.accent;
+    $('.modal__panel', dlg).classList.toggle('modal__panel--featured', Boolean(p.featured));
     $('#modal-media').replaceChildren(buildGallery(p));
-    $('#modal-category').textContent = p.category;
-    $('#modal-title').textContent = p.title;
-    $('#modal-context').textContent = p.context || '';
-    $('#modal-objective').textContent = p.objective;
-    $('#modal-highlights').innerHTML = p.highlights.map((h) => `<li>${h}</li>`).join('');
+    $('#modal-category').textContent = T(p.category);
+    $('#modal-title').textContent = T(p.title);
+    $('#modal-context').textContent = T(p.context);
+    $('#modal-objective').textContent = T(p.objective);
+    $('#modal-highlights').innerHTML = p.highlights.map((h) => `<li>${T(h)}</li>`).join('');
     $('#modal-facts').innerHTML = factsHTML(p.metrics);
     $('#modal-stack').innerHTML = badgesHTML(p.stack);
     $('#modal-links').innerHTML = (p.links || [])
-      .map((l) => `<a class="btn btn--ghost" href="${l.href}" target="_blank" rel="noopener">${icon('external')} ${l.label}</a>`)
+      .map((l) => `<a class="btn btn--ghost" href="${l.href}" target="_blank" rel="noopener">${icon('external')} ${T(l.label)}</a>`)
       .join('');
     dlg._trigger = trigger;
     dlg.showModal();
     $('.modal__panel', dlg).scrollTop = 0;
+    requestAnimationFrame(playActiveGalleryVideo);
   }
 
   function initDialog() {
@@ -439,8 +762,9 @@
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener('close', () => {
       $$('video', dlg).forEach((v) => v.pause());
-      const t = dlg._trigger;
-      if (t && document.contains(t)) (t.querySelector('.card__cta button') || t).focus({ preventScroll: true });
+      resumeVisibleCardVideos();
+      const trigger = dlg._trigger;
+      if (trigger && document.contains(trigger)) (trigger.querySelector('.card__cta button') || trigger).focus({ preventScroll: true });
     });
   }
 
@@ -450,10 +774,16 @@
   function initNav() {
     const toggle = $('.nav-toggle');
     const nav = $('#site-nav');
+    const syncMenuLabel = () => {
+      toggle.setAttribute('aria-label', t(nav.classList.contains('is-open') ? 'menuClose' : 'menuOpen'));
+    };
+    updateNavLabel = syncMenuLabel;
+    syncMenuLabel();
+
     const setOpen = (open) => {
       nav.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      syncMenuLabel();
     };
     toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
     nav.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
@@ -515,10 +845,31 @@
   }
 
   /* ---------------------------------------------------------
+     Language switcher
+     --------------------------------------------------------- */
+  function setLang(next) {
+    if (next !== 'en' && next !== 'fr') return;
+    if (next === lang) return;
+    lang = next;
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* ignore */ }
+    if (dlg.open) dlg.close();
+    applyStatic();
+    renderProjects();
+  }
+
+  function initLang() {
+    applyStatic();
+    $$('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setLang(btn.dataset.setLang));
+    });
+  }
+
+  /* ---------------------------------------------------------
      Init
      --------------------------------------------------------- */
   initCarousel();
   initDialog();
   initNav();
   initReveal();
+  initLang();
 })();
