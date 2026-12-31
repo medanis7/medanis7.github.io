@@ -448,8 +448,8 @@
   const root = $('#carousel');
   const track = $('.carousel__track', root);
   const dotsWrap = $('.carousel__dots', root);
-  const prevBtn = $('[data-dir="-1"]', root);
-  const nextBtn = $('[data-dir="1"]', root);
+  const prevBtn = $('[data-dir="-1"]');
+  const nextBtn = $('[data-dir="1"]');
   let cards = [];
   let cardVideoObserver = null;
 
@@ -607,6 +607,10 @@
     track.classList.remove('is-nudging');
   }
 
+  function stopCarouselHint() {
+    nextBtn.classList.remove('is-hinting');
+  }
+
   function playCarouselNudge() {
     if (nudgedOnce || reduceMotion.matches) return;
     if (track.scrollWidth <= track.clientWidth + 4) return;
@@ -614,12 +618,14 @@
     cancelCarouselNudge();
     void track.offsetWidth;
     track.classList.add('is-nudging');
+    nextBtn.classList.add('is-hinting');
   }
 
   function initCarousel() {
     renderProjects();
     let ticking = false;
     track.addEventListener('scroll', () => {
+      stopCarouselHint();
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => { syncControls(); ticking = false; });
@@ -629,7 +635,7 @@
     track.addEventListener('animationend', (e) => {
       if (e.animationName === 'carousel-nudge') cancelCarouselNudge();
     });
-    track.addEventListener('pointerdown', cancelCarouselNudge, { passive: true });
+    track.addEventListener('pointerdown', () => { cancelCarouselNudge(); stopCarouselHint(); }, { passive: true });
     track.addEventListener('wheel', cancelCarouselNudge, { passive: true });
 
     const nudgeObserver = new IntersectionObserver((entries) => {
@@ -641,12 +647,13 @@
     }, { threshold: 0.15 });
     nudgeObserver.observe(track);
 
-    prevBtn.addEventListener('click', () => goTo(currentIndex() - 1));
-    nextBtn.addEventListener('click', () => goTo(currentIndex() + 1));
+    prevBtn.addEventListener('click', () => { stopCarouselHint(); goTo(currentIndex() - 1); });
+    nextBtn.addEventListener('click', () => { stopCarouselHint(); goTo(currentIndex() + 1); });
 
     track.addEventListener('keydown', (e) => {
       if (e.target !== track) return;
       cancelCarouselNudge();
+      stopCarouselHint();
       if (e.key === 'ArrowRight') { e.preventDefault(); goTo(currentIndex() + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(currentIndex() - 1); }
     });

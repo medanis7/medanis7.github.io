@@ -370,6 +370,12 @@ a { color: inherit; }
 /* ---------- Sections ---------- */
 .section { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 .section__head { margin-bottom: clamp(1.75rem, 4vw, 2.75rem); }
+.section__head--projects {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem 2rem;
+}
+.section__head--projects > div:first-child { flex: 1 1 320px; min-width: 0; }
+.projects__nav { display: flex; align-items: center; gap: 0.6rem; flex: none; }
 .section__title {
   font: 650 clamp(1.9rem, 4vw, 2.8rem)/1.1 var(--font-display);
   letter-spacing: -0.025em;
@@ -449,7 +455,7 @@ a { color: inherit; }
 
 .carousel { position: relative; }
 .carousel__track {
-  --nudge: clamp(16px, 2.5vw, 32px);
+  --nudge: clamp(72px, 14vw, 168px);
   position: relative;
   display: flex; gap: 1.25rem;
   padding: 0.5rem var(--gutter) 1.5rem;
@@ -460,18 +466,19 @@ a { color: inherit; }
   cursor: grab;
 }
 .carousel__track.is-nudging {
-  animation: carousel-nudge 1.5s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  animation: carousel-nudge 2.4s cubic-bezier(0.22, 0.8, 0.3, 1) both;
   will-change: transform;
 }
 @keyframes carousel-nudge {
-  0%, 100% { transform: translateX(0); }
-  40%, 58% { transform: translateX(calc(-1 * var(--nudge))); }
+  0% { transform: translateX(0); }
+  18%, 56% { transform: translateX(calc(-1 * var(--nudge))); }
+  100% { transform: translateX(0); }
 }
 .carousel__track::-webkit-scrollbar { display: none; }
 .carousel__track.is-dragging { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; user-select: none; }
 .carousel__track:focus-visible { outline-offset: -2px; }
 
-.carousel__controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.carousel__controls { display: flex; align-items: center; justify-content: center; gap: 1rem; }
 .carousel__dots { display: flex; gap: 0.4rem; }
 .dot {
   width: 30px; height: 30px; display: grid; place-items: center; padding: 0;
@@ -482,14 +489,28 @@ a { color: inherit; }
   transition: width 0.25s, background-color 0.25s;
 }
 .dot[aria-current="true"]::before { width: 26px; background: var(--cyan); }
-.carousel__buttons { display: flex; gap: 0.5rem; }
-.round-btn {
-  display: grid; place-items: center; width: 46px; height: 46px; padding: 0;
-  border-radius: 50%; border: 1px solid var(--line); background: var(--glass); color: var(--text); cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+.carousel__arrow {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 44px; padding: 0.65rem 1.05rem;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: var(--glass); color: var(--text);
+  font: 600 0.92rem/1 var(--font-body); cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s, transform 0.15s;
 }
-.round-btn:hover:not(:disabled) { background: var(--glass-strong); border-color: var(--text-2); }
-.round-btn:disabled { opacity: 0.35; cursor: default; }
+.carousel__arrow:hover:not(:disabled) { background: var(--glass-strong); border-color: var(--cyan); color: var(--cyan); }
+.carousel__arrow:active:not(:disabled) { transform: scale(0.97); }
+.carousel__arrow--next {
+  background: var(--cyan); border-color: transparent; color: var(--on-accent);
+  box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--cyan) 80%, transparent);
+}
+.carousel__arrow--next:hover:not(:disabled) { background: var(--cyan-hover); border-color: transparent; color: var(--on-accent); }
+.carousel__arrow:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
+.carousel__arrow .icon { flex: none; }
+.carousel__arrow.is-hinting .icon { animation: arrow-hint 1.3s ease-in-out infinite; }
+@keyframes arrow-hint {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
 
 .card {
   --accent: var(--cyan);
@@ -795,8 +816,9 @@ a.contact__item:hover { border-color: var(--cyan); background: var(--glass-stron
   .skill--wide, .skill--narrow, .skill--narrow:last-child { grid-column: auto; }
   .facts { grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
   .facts > div { flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 0.6rem; }
-  .carousel__buttons { display: none; }
-  .carousel__controls { justify-content: center; }
+  .section__head--projects { align-items: flex-start; }
+  .projects__nav { width: 100%; }
+  .carousel__arrow { flex: 1; padding-inline: 0.85rem; }
 }
 
 @media (max-width: 560px) {
