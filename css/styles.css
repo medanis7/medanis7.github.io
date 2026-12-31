@@ -370,12 +370,6 @@ a { color: inherit; }
 /* ---------- Sections ---------- */
 .section { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 .section__head { margin-bottom: clamp(1.75rem, 4vw, 2.75rem); }
-.section__head--projects {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  flex-wrap: wrap; gap: 1rem 2rem;
-}
-.section__head--projects > div { min-width: 0; }
-.section__head--projects .carousel__hint { margin-bottom: 0.35rem; }
 .section__title {
   font: 650 clamp(1.9rem, 4vw, 2.8rem)/1.1 var(--font-display);
   letter-spacing: -0.025em;
@@ -455,6 +449,7 @@ a { color: inherit; }
 
 .carousel { position: relative; }
 .carousel__track {
+  --nudge: clamp(16px, 2.5vw, 32px);
   position: relative;
   display: flex; gap: 1.25rem;
   padding: 0.5rem var(--gutter) 1.5rem;
@@ -464,31 +459,20 @@ a { color: inherit; }
   scrollbar-width: none;
   cursor: grab;
 }
+.carousel__track.is-nudging {
+  animation: carousel-nudge 1.5s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  will-change: transform;
+}
+@keyframes carousel-nudge {
+  0%, 100% { transform: translateX(0); }
+  40%, 58% { transform: translateX(calc(-1 * var(--nudge))); }
+}
 .carousel__track::-webkit-scrollbar { display: none; }
 .carousel__track.is-dragging { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; user-select: none; }
 .carousel__track:focus-visible { outline-offset: -2px; }
 
 .carousel__controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .carousel__dots { display: flex; gap: 0.4rem; }
-.carousel__hint {
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  padding: 0.35rem 0.85rem 0.35rem 0.6rem; border-radius: 999px;
-  border: 1px solid var(--line-soft); background: var(--glass);
-  color: var(--muted); font-size: 0.82rem; font-weight: 600; line-height: 1.2;
-  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
-}
-.carousel__hint.is-hidden { opacity: 0; transform: translateY(5px); visibility: hidden; pointer-events: none; }
-.swipe-arrows {
-  display: inline-flex; align-items: center; height: 16px; width: 30px;
-  color: var(--cyan); flex: none; overflow: hidden;
-}
-.swipe-arrows .icon { flex: none; }
-.swipe-arrows .icon:first-child { opacity: 0.45; animation: swipe-nudge 1.7s ease-in-out infinite; }
-.swipe-arrows .icon:last-child { margin-left: -2px; animation: swipe-nudge 1.7s ease-in-out 0.18s infinite; }
-@keyframes swipe-nudge {
-  0%, 100% { transform: translateX(-2px); opacity: 0.4; }
-  50% { transform: translateX(4px); opacity: 1; }
-}
 .dot {
   width: 30px; height: 30px; display: grid; place-items: center; padding: 0;
   border: 0; background: transparent; cursor: pointer;
@@ -812,7 +796,7 @@ a.contact__item:hover { border-color: var(--cyan); background: var(--glass-stron
   .facts { grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
   .facts > div { flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 0.6rem; }
   .carousel__buttons { display: none; }
-  .carousel__controls { justify-content: center; flex-direction: column; gap: 0.65rem; }
+  .carousel__controls { justify-content: center; }
 }
 
 @media (max-width: 560px) {

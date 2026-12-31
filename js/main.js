@@ -450,10 +450,8 @@
   const dotsWrap = $('.carousel__dots', root);
   const prevBtn = $('[data-dir="-1"]', root);
   const nextBtn = $('[data-dir="1"]', root);
-  const hint = $('#carousel-hint');
   let cards = [];
   let cardVideoObserver = null;
-  let hintDismissed = false;
 
   const badgesHTML = (stack, limit = Infinity) => {
     const shown = stack.slice(0, limit);
@@ -593,7 +591,6 @@
     const hasMore = track.scrollLeft < track.scrollWidth - track.clientWidth - 4;
     prevBtn.disabled = track.scrollLeft <= 4;
     nextBtn.disabled = !hasMore;
-    if (hint) hint.classList.toggle('is-hidden', !hasMore || hintDismissed);
   }
 
   function renderProjects() {
@@ -604,22 +601,52 @@
     if (idx) requestAnimationFrame(() => goTo(idx, 'auto'));
   }
 
+  let nudgedOnce = false;
+
+  function cancelCarouselNudge() {
+    track.classList.remove('is-nudging');
+  }
+
+  function playCarouselNudge() {
+    if (nudgedOnce || reduceMotion.matches) return;
+    if (track.scrollWidth <= track.clientWidth + 4) return;
+    nudgedOnce = true;
+    cancelCarouselNudge();
+    void track.offsetWidth;
+    track.classList.add('is-nudging');
+  }
+
   function initCarousel() {
     renderProjects();
     let ticking = false;
     track.addEventListener('scroll', () => {
-      if (track.scrollLeft > 24) hintDismissed = true;
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => { syncControls(); ticking = false; });
     }, { passive: true });
     window.addEventListener('resize', syncControls);
 
+    track.addEventListener('animationend', (e) => {
+      if (e.animationName === 'carousel-nudge') cancelCarouselNudge();
+    });
+    track.addEventListener('pointerdown', cancelCarouselNudge, { passive: true });
+    track.addEventListener('wheel', cancelCarouselNudge, { passive: true });
+
+    const nudgeObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        playCarouselNudge();
+        nudgeObserver.disconnect();
+      });
+    }, { threshold: 0.15 });
+    nudgeObserver.observe(track);
+
     prevBtn.addEventListener('click', () => goTo(currentIndex() - 1));
     nextBtn.addEventListener('click', () => goTo(currentIndex() + 1));
 
     track.addEventListener('keydown', (e) => {
       if (e.target !== track) return;
+      cancelCarouselNudge();
       if (e.key === 'ArrowRight') { e.preventDefault(); goTo(currentIndex() + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(currentIndex() - 1); }
     });
