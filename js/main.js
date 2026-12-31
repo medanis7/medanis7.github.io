@@ -35,8 +35,8 @@
       placeholderHint: 'Placeholder: add your file in js/main.js'
     },
     fr: {
-      docTitle: 'Mohamed Anis LAOUAR — Ingénieur Data & Analytics',
-      metaDesc: "Portfolio de Mohamed Anis LAOUAR, ingénieur data et analytics à Alger. Pipelines streaming et batch avec Kafka, NiFi, Airflow, dbt et ClickHouse.",
+      docTitle: 'LAOUAR Mohamed Anis — Ingénieur Data & Analytics',
+      metaDesc: "Portfolio de LAOUAR Mohamed Anis, ingénieur data et analytics à Alger. Pipelines streaming et batch avec Kafka, NiFi, Airflow, dbt et ClickHouse.",
       menuOpen: 'Ouvrir le menu',
       menuClose: 'Fermer le menu',
       themeToDark: 'Passer au thème sombre',
@@ -62,8 +62,7 @@
 
   let storedLang = null;
   try { storedLang = localStorage.getItem(STORAGE_KEY); } catch (e) { /* ignore */ }
-  const browserFr = (navigator.language || '').toLowerCase().startsWith('fr');
-  let lang = storedLang === 'fr' || storedLang === 'en' ? storedLang : (browserFr ? 'fr' : 'en');
+  let lang = storedLang === 'en' ? 'en' : 'fr';
 
   const t = (key, vars) => {
     let str = (UI[lang] && UI[lang][key]) ?? UI.en[key] ?? key;
