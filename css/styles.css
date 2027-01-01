@@ -460,10 +460,22 @@ a { color: inherit; }
   display: flex; gap: 1.25rem;
   padding: 0.5rem var(--gutter) 1.5rem;
   scroll-padding-inline: var(--gutter);
-  overflow-x: auto; overscroll-behavior-x: contain;
+  overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   cursor: grab;
+}
+
+/* Touch devices: free, responsive swiping — mandatory snap + nudge
+   transforms made the first vertical scroll feel stuck. */
+@media (hover: none), (pointer: coarse) {
+  .carousel__track {
+    scroll-snap-type: x proximity;
+    touch-action: pan-y pan-x;
+  }
+  .carousel__track.is-nudging { animation: none; transform: none; }
 }
 .carousel__track.is-nudging {
   animation: carousel-nudge 2.4s cubic-bezier(0.22, 0.8, 0.3, 1) both;
@@ -649,10 +661,16 @@ a { color: inherit; }
 /* ---------- Gallery (inside the project dialog) ---------- */
 .gallery { position: relative; border-bottom: 1px solid var(--line-soft); }
 .gallery__track {
-  display: flex; overflow-x: auto; overscroll-behavior-x: contain;
+  display: flex; overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
   scroll-snap-type: x mandatory; scrollbar-width: none;
   background: var(--stage-bg);
   border-radius: 24px 24px 0 0;
+}
+@media (hover: none), (pointer: coarse) {
+  .gallery__track { scroll-snap-type: x proximity; }
+  .gallery__slide { scroll-snap-stop: normal; }
 }
 .gallery__track::-webkit-scrollbar { display: none; }
 .gallery__track:focus-visible { outline-offset: -3px; }

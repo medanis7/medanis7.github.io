@@ -659,14 +659,19 @@
     nextBtns.forEach((btn) => btn.classList.remove('is-hinting'));
   }
 
+  const touchLike = window.matchMedia('(hover: none), (pointer: coarse)');
+
   function playCarouselNudge() {
     if (nudgedOnce || reduceMotion.matches) return;
     if (track.scrollWidth <= track.clientWidth + 4) return;
     nudgedOnce = true;
+    nextBtns.forEach((btn) => btn.classList.add('is-hinting'));
+    // On touch screens keep the arrow hint only: translating the whole
+    // scroller made the first swipe feel stuck.
+    if (touchLike.matches) return;
     cancelCarouselNudge();
     void track.offsetWidth;
     track.classList.add('is-nudging');
-    nextBtns.forEach((btn) => btn.classList.add('is-hinting'));
   }
 
   function initCarousel() {
