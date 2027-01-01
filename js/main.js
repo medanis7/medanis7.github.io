@@ -627,10 +627,26 @@
     return best;
   }
 
+  // Remembers the project we're heading to so a quick Prev tap right after
+  // Next still goes back one project even while the smooth scroll is running.
+  let activeIndex = 0;
+  let programmatic = false;
+  let settleTimer = 0;
+
+  function settleScroll() {
+    programmatic = false;
+    if (cards.length) activeIndex = currentIndex();
+    syncControls();
+  }
+
   function goTo(i, behavior = smooth()) {
     if (!cards.length) return;
     const idx = Math.max(0, Math.min(cards.length - 1, i));
+    activeIndex = idx;
+    programmatic = behavior !== 'auto';
     track.scrollTo({ left: cardLeft(idx), behavior });
+    clearTimeout(settleTimer);
+    if (programmatic) settleTimer = setTimeout(settleScroll, 700);
   }
 
   function syncControls() {
@@ -644,13 +660,16 @@
   function stepCarousel(dir) {
     if (!cards.length) return;
     const n = cards.length;
-    goTo((currentIndex() + dir + n) % n);
+    const base = programmatic ? activeIndex : currentIndex();
+    goTo((base + dir + n) % n);
   }
 
   function renderProjects() {
-    const idx = cards.length ? currentIndex() : 0;
+    const idx = cards.length ? currentIndex() : activeIndex;
     buildCards();
     setupCardVideoObserver();
+    activeIndex = Math.max(0, Math.min(cards.length - 1, idx));
+    programmatic = false;
     syncControls();
     if (idx) requestAnimationFrame(() => goTo(idx, 'auto'));
   }
@@ -694,7 +713,15 @@
     track.addEventListener('animationend', (e) => {
       if (e.animationName === 'carousel-nudge') cancelCarouselNudge();
     });
-    track.addEventListener('pointerdown', () => { cancelCarouselNudge(); stopCarouselHint(); }, { passive: true });
+    track.addEventListener('scrollend', () => {
+      if (programmatic) settleScroll();
+    });
+    track.addEventListener('pointerdown', () => {
+      programmatic = false;
+      cancelCarouselNudge();
+      stopCarouselHint();
+    }, { passive: true });
+    track.addEventListener('touchstart', () => { programmatic = false; }, { passive: true });
     track.addEventListener('wheel', cancelCarouselNudge, { passive: true });
 
     const nudgeObserver = new IntersectionObserver((entries) => {

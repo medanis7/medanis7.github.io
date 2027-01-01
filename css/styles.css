@@ -847,9 +847,9 @@ a.contact__item:hover { border-color: var(--cyan); background: var(--glass-stron
     transition: background-color 0.15s, opacity 0.15s, transform 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
-  .carousel__edge--prev { left: 4px; }
+  .carousel__edge--prev { left: 12px; }
   .carousel__edge--next {
-    right: 4px;
+    right: 12px;
     background: var(--cyan); border-color: transparent; color: var(--on-accent);
   }
   .carousel__edge:active:not(:disabled) { transform: translateY(-50%) scale(0.92); }
