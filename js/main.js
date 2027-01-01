@@ -448,8 +448,8 @@
   const root = $('#carousel');
   const track = $('.carousel__track', root);
   const dotsWrap = $('.carousel__dots', root);
-  const prevBtn = $('[data-dir="-1"]');
-  const nextBtn = $('[data-dir="1"]');
+  const prevBtns = $$('[data-dir="-1"]');
+  const nextBtns = $$('[data-dir="1"]');
   let cards = [];
   let cardVideoObserver = null;
 
@@ -589,8 +589,8 @@
     const idx = currentIndex();
     $$('.dot', dotsWrap).forEach((d, i) => d.setAttribute('aria-current', String(i === idx)));
     const hasMore = track.scrollLeft < track.scrollWidth - track.clientWidth - 4;
-    prevBtn.disabled = track.scrollLeft <= 4;
-    nextBtn.disabled = !hasMore;
+    prevBtns.forEach((btn) => { btn.disabled = track.scrollLeft <= 4; });
+    nextBtns.forEach((btn) => { btn.disabled = !hasMore; });
   }
 
   function renderProjects() {
@@ -608,7 +608,7 @@
   }
 
   function stopCarouselHint() {
-    nextBtn.classList.remove('is-hinting');
+    nextBtns.forEach((btn) => btn.classList.remove('is-hinting'));
   }
 
   function playCarouselNudge() {
@@ -618,7 +618,7 @@
     cancelCarouselNudge();
     void track.offsetWidth;
     track.classList.add('is-nudging');
-    nextBtn.classList.add('is-hinting');
+    nextBtns.forEach((btn) => btn.classList.add('is-hinting'));
   }
 
   function initCarousel() {
@@ -647,8 +647,8 @@
     }, { threshold: 0.15 });
     nudgeObserver.observe(track);
 
-    prevBtn.addEventListener('click', () => { stopCarouselHint(); goTo(currentIndex() - 1); });
-    nextBtn.addEventListener('click', () => { stopCarouselHint(); goTo(currentIndex() + 1); });
+    prevBtns.forEach((btn) => btn.addEventListener('click', () => { stopCarouselHint(); goTo(currentIndex() - 1); }));
+    nextBtns.forEach((btn) => btn.addEventListener('click', () => { stopCarouselHint(); goTo(currentIndex() + 1); }));
 
     track.addEventListener('keydown', (e) => {
       if (e.target !== track) return;
@@ -940,6 +940,11 @@
     });
   }
 
+  function initYear() {
+    const el = $('#footer-year');
+    if (el) el.textContent = String(new Date().getFullYear());
+  }
+
   /* ---------------------------------------------------------
      Init
      --------------------------------------------------------- */
@@ -949,4 +954,5 @@
   initReveal();
   initTheme();
   initLang();
+  initYear();
 })();

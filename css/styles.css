@@ -506,7 +506,9 @@ a { color: inherit; }
 .carousel__arrow--next:hover:not(:disabled) { background: var(--cyan-hover); border-color: transparent; color: var(--on-accent); }
 .carousel__arrow:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
 .carousel__arrow .icon { flex: none; }
-.carousel__arrow.is-hinting .icon { animation: arrow-hint 1.3s ease-in-out infinite; }
+.carousel__arrow.is-hinting .icon,
+.carousel__edge.is-hinting .icon { animation: arrow-hint 1.3s ease-in-out infinite; }
+.carousel__edge { display: none; }
 @keyframes arrow-hint {
   0%, 100% { transform: translateX(0); }
   50% { transform: translateX(4px); }
@@ -795,6 +797,28 @@ a.contact__item:hover { border-color: var(--cyan); background: var(--glass-stron
   .site-nav.is-open { display: flex; }
   .site-nav a { padding: 0.85rem 0.5rem; border-radius: var(--r-sm); }
 
+  .section__head--projects .projects__nav { display: none; }
+  .carousel__edge {
+    display: grid; place-items: center;
+    position: absolute; z-index: 5;
+    top: clamp(128px, 24vw, 190px);
+    width: 48px; height: 48px; padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: rgba(12, 17, 23, 0.74);
+    color: #fff; cursor: pointer;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+    transition: background-color 0.15s, opacity 0.15s, transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .carousel__edge--prev { left: 6px; }
+  .carousel__edge--next {
+    right: 6px;
+    background: var(--cyan); border-color: transparent; color: var(--on-accent);
+  }
+  .carousel__edge:active:not(:disabled) { transform: scale(0.92); }
+  .carousel__edge:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
 }
 
 @media (max-width: 640px) {
@@ -816,9 +840,6 @@ a.contact__item:hover { border-color: var(--cyan); background: var(--glass-stron
   .skill--wide, .skill--narrow, .skill--narrow:last-child { grid-column: auto; }
   .facts { grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
   .facts > div { flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 0.6rem; }
-  .section__head--projects { align-items: flex-start; }
-  .projects__nav { width: 100%; }
-  .carousel__arrow { flex: 1; padding-inline: 0.85rem; }
 }
 
 @media (max-width: 560px) {

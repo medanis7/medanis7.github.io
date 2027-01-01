@@ -27,8 +27,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Hanken+Grotesk:wght@400..700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=20261231-4">
-  <script defer src="js/main.js?v=20261231-4"></script>
+  <link rel="stylesheet" href="css/styles.css?v=20270101">
+  <script defer src="js/main.js?v=20270101"></script>
 </head>
 <body>
 
@@ -341,6 +341,12 @@
       </div>
 
       <div class="carousel" id="carousel" role="region" aria-roledescription="carousel" aria-label="Projets sélectionnés" data-en-aria="Featured projects" data-fr-aria="Projets sélectionnés">
+        <button class="carousel__edge carousel__edge--prev" type="button" data-dir="-1" aria-label="Projet précédent" data-en-aria="Previous project" data-fr-aria="Projet précédent">
+          <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+        </button>
+        <button class="carousel__edge carousel__edge--next" type="button" data-dir="1" aria-label="Projet suivant" data-en-aria="Next project" data-fr-aria="Projet suivant">
+          <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </button>
         <div class="carousel__track" tabindex="0" aria-label="Projets, faites défiler horizontalement" data-en-aria="Projects, scroll horizontally" data-fr-aria="Projets, faites défiler horizontalement"></div>
         <noscript><p class="wrap" data-en="Project details need JavaScript. You can also email me at laouaranis0@gmail.com." data-fr="Les détails des projets nécessitent JavaScript. Vous pouvez aussi m'écrire à laouaranis0@gmail.com.">Les détails des projets nécessitent JavaScript. Vous pouvez aussi m'écrire à laouaranis0@gmail.com.</p></noscript>
         <div class="wrap carousel__controls">
@@ -382,7 +388,7 @@
 
   <footer class="site-footer">
     <div class="wrap site-footer__bar">
-      <p data-en="© 2026 Mohamed Anis LAOUAR" data-fr="© 2026 LAOUAR Mohamed Anis">© 2026 LAOUAR Mohamed Anis</p>
+      <p>© <span id="footer-year">2027</span> <span data-en="Mohamed Anis LAOUAR" data-fr="LAOUAR Mohamed Anis">LAOUAR Mohamed Anis</span></p>
       <a href="#top" data-en="Back to top" data-fr="Retour en haut">Retour en haut</a>
     </div>
   </footer>
