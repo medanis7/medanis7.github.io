@@ -522,7 +522,13 @@ a { color: inherit; }
 .carousel__arrow .icon { flex: none; }
 .carousel__arrow.is-hinting .icon,
 .carousel__edge.is-hinting .icon { animation: arrow-hint 1.3s ease-in-out infinite; }
-.carousel__edge { display: none; }
+.carousel__edge {
+  display: none;
+  touch-action: manipulation;
+  -webkit-user-select: none; user-select: none;
+  -webkit-appearance: none; appearance: none;
+}
+.carousel__edge .icon { pointer-events: none; }
 @keyframes arrow-hint {
   0%, 100% { transform: translateX(0); }
   50% { transform: translateX(2px); }
@@ -836,9 +842,9 @@ a.contact__item:hover { border-color: var(--cyan); background: var(--glass-stron
   .section__head--projects .projects__nav { display: none; }
   .carousel__edge {
     display: grid; place-items: center;
-    position: absolute; z-index: 5;
+    position: absolute; z-index: 20; pointer-events: auto;
     top: 50%; transform: translateY(-50%);
-    width: 48px; height: 48px; padding: 0;
+    width: 52px; height: 52px; padding: 0;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.4);
     background: rgba(12, 17, 23, 0.74);
@@ -848,9 +854,9 @@ a.contact__item:hover { border-color: var(--cyan); background: var(--glass-stron
     transition: background-color 0.15s, opacity 0.15s, transform 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
-  .carousel__edge--prev { left: 12px; }
+  .carousel__edge--prev { left: 14px; }
   .carousel__edge--next {
-    right: 12px;
+    right: 14px;
     background: var(--cyan); border-color: transparent; color: var(--on-accent);
   }
   .carousel__edge:active:not(:disabled) { transform: translateY(-50%) scale(0.92); }

@@ -639,29 +639,22 @@
     syncControls();
   }
 
-  function goTo(i, behavior = smooth()) {
+  function goTo(i) {
     if (!cards.length) return;
     const idx = Math.max(0, Math.min(cards.length - 1, i));
     activeIndex = idx;
+    programmatic = false;
     clearTimeout(settleTimer);
 
-    // Touch devices: jump straight to the project with snapping paused, so
-    // the browser can never snap back to the card we just left.
-    const instant = behavior === 'auto' || touchLike.matches;
-    if (instant) {
-      programmatic = false;
-      track.classList.add('is-snap-off');
-      track.scrollLeft = cardLeft(idx);
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        track.classList.remove('is-snap-off');
-        settleScroll();
-      }));
-      return;
-    }
-
-    programmatic = true;
-    track.scrollTo({ left: cardLeft(idx), behavior });
-    settleTimer = setTimeout(settleScroll, 700);
+    // Always jump instantly with snapping paused, then restore snapping.
+    // This works identically on every device and can never be pulled back
+    // to the card we just left (e.g. Previous from the last project).
+    track.classList.add('is-snap-off');
+    track.scrollLeft = cardLeft(idx);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      track.classList.remove('is-snap-off');
+      settleScroll();
+    }));
   }
 
   function syncControls() {
@@ -676,7 +669,7 @@
     if (!cards.length) return;
     const n = cards.length;
     const base = programmatic ? activeIndex : currentIndex();
-    goTo((base + dir + n) % n);
+    goTo(((base + dir) % n + n) % n);
   }
 
   function renderProjects() {
@@ -748,8 +741,30 @@
     }, { threshold: 0.15 });
     nudgeObserver.observe(track);
 
-    prevBtns.forEach((btn) => btn.addEventListener('click', () => { stopCarouselHint(); stepCarousel(-1); }));
-    nextBtns.forEach((btn) => btn.addEventListener('click', () => { stopCarouselHint(); stepCarousel(1); }));
+    // Bind both click and touch pointerup (deduplicated) so a tap always
+    // registers, even if the browser delays or swallows the synthetic click.
+    const bindStep = (btn, dir) => {
+      let touchHandledAt = -1000;
+      const fire = (e) => {
+        if (e.type === 'pointerup') {
+          if (e.pointerType === 'mouse') return;
+          touchHandledAt = performance.now();
+        } else if (performance.now() - touchHandledAt < 400) {
+          // Ignore the synthetic click that follows a handled touch tap,
+          // without ever blocking a separate tap/click.
+          touchHandledAt = -1000;
+          return;
+        }
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        stopCarouselHint();
+        stepCarousel(dir);
+      };
+      btn.addEventListener('click', fire);
+      btn.addEventListener('pointerup', fire);
+    };
+    prevBtns.forEach((btn) => bindStep(btn, -1));
+    nextBtns.forEach((btn) => bindStep(btn, 1));
 
     track.addEventListener('keydown', (e) => {
       if (e.target !== track) return;
