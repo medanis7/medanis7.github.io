@@ -32,7 +32,8 @@
       archAria: 'Architecture: {flow}',
       flowThen: 'then',
       videoOf: 'Video of {title}',
-      placeholderHint: 'Placeholder: add your file in js/main.js'
+      placeholderHint: 'Placeholder: add your file in js/main.js',
+      fullscreen: 'Fullscreen'
     },
     fr: {
       docTitle: 'LAOUAR Mohamed Anis — Ingénieur Data & Analytics',
@@ -56,7 +57,8 @@
       archAria: 'Architecture : {flow}',
       flowThen: 'puis',
       videoOf: 'Vidéo de {title}',
-      placeholderHint: 'Emplacement vide : ajoutez votre fichier dans js/main.js'
+      placeholderHint: 'Emplacement vide : ajoutez votre fichier dans js/main.js',
+      fullscreen: 'Plein écran'
     }
   };
 
@@ -405,6 +407,44 @@
     return v;
   }
 
+  function enterFullscreen(video) {
+    if (!video) return;
+    if (document.fullscreenElement === video) {
+      if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      return;
+    }
+    const request = video.requestFullscreen || video.webkitRequestFullscreen;
+    if (request) {
+      try {
+        const result = request.call(video);
+        if (result && result.catch) {
+          result.catch(() => {
+            if (typeof video.webkitEnterFullscreen === 'function') {
+              try { video.webkitEnterFullscreen(); } catch (e) { /* ignore */ }
+            }
+          });
+        }
+      } catch (e) {
+        if (typeof video.webkitEnterFullscreen === 'function') {
+          try { video.webkitEnterFullscreen(); } catch (err) { /* ignore */ }
+        }
+      }
+    } else if (typeof video.webkitEnterFullscreen === 'function') {
+      try { video.webkitEnterFullscreen(); } catch (e) { /* ignore */ }
+    }
+    const play = video.play();
+    if (play && play.catch) play.catch(() => {});
+  }
+
+  function makeExpandButton(className) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = className;
+    btn.setAttribute('aria-label', t('fullscreen'));
+    btn.innerHTML = `${icon('maximize', 15)}<span>${t('fullscreen')}</span>`;
+    return btn;
+  }
+
   function placeholderEl(item) {
     const el = document.createElement('div');
     el.className = 'slide-ph';
@@ -485,6 +525,14 @@
         chip.className = 'media-chip';
         chip.innerHTML = `${icon('image', 15)} ${t(extras === 1 ? 'chipOne' : 'chipMany', { n: extras })}`;
         media.append(chip);
+      }
+      if (p.featuredVideo) {
+        const expand = makeExpandButton('card__expand');
+        expand.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openProject(i, card, true);
+        });
+        media.append(expand);
       }
       media.addEventListener('click', () => openProject(i, card));
 
@@ -733,6 +781,12 @@
         cap.textContent = capText;
         slide.append(cap);
       }
+      if (s.type === 'video') {
+        const expand = makeExpandButton('video-expand');
+        const video = slide.querySelector('video');
+        expand.addEventListener('click', () => enterFullscreen(video));
+        slide.append(expand);
+      }
       gTrack.append(slide);
     });
     g.append(gTrack);
@@ -811,7 +865,7 @@
      --------------------------------------------------------- */
   const dlg = $('#project-dialog');
 
-  function openProject(i, trigger) {
+  function openProject(i, trigger, fullscreen = false) {
     const p = PROJECTS[i];
     pauseCardVideos();
     $('.modal__panel', dlg).dataset.accent = p.accent;
@@ -830,6 +884,10 @@
     dlg._trigger = trigger;
     dlg.showModal();
     $('.modal__panel', dlg).scrollTop = 0;
+    if (fullscreen) {
+      const video = $('.gallery__slide--video video', dlg);
+      if (video) { enterFullscreen(video); return; }
+    }
     requestAnimationFrame(playActiveGalleryVideo);
   }
 

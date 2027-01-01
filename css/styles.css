@@ -586,6 +586,22 @@ a { color: inherit; }
 }
 .video-badge .icon { color: #a5b4fc; fill: currentColor; stroke: none; }
 
+.card__expand, .video-expand {
+  position: absolute; z-index: 3;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  min-height: 36px; padding: 0.35rem 0.75rem;
+  border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(12, 17, 23, 0.82); color: #f1f5f9;
+  font: 600 0.8rem/1 var(--font-body); cursor: pointer;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: background-color 0.15s, transform 0.15s, border-color 0.15s;
+}
+.card__expand { top: 10px; right: 10px; }
+.video-expand { right: 12px; bottom: 12px; }
+.card__expand:hover, .video-expand:hover { background: rgba(30, 41, 59, 0.94); border-color: rgba(226, 232, 240, 0.7); }
+.card__expand:active, .video-expand:active { transform: scale(0.96); }
+.card__expand .icon, .video-expand .icon { flex: none; }
+
 .flow {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
   gap: 0.6rem 0.3rem; padding: 1.6rem 1.25rem 1rem;
@@ -801,7 +817,7 @@ a.contact__item:hover { border-color: var(--cyan); background: var(--glass-stron
   .carousel__edge {
     display: grid; place-items: center;
     position: absolute; z-index: 5;
-    top: clamp(128px, 24vw, 190px);
+    top: 50%; transform: translateY(-50%);
     width: 48px; height: 48px; padding: 0;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.4);
@@ -812,12 +828,12 @@ a.contact__item:hover { border-color: var(--cyan); background: var(--glass-stron
     transition: background-color 0.15s, opacity 0.15s, transform 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
-  .carousel__edge--prev { left: 6px; }
+  .carousel__edge--prev { left: 4px; }
   .carousel__edge--next {
-    right: 6px;
+    right: 4px;
     background: var(--cyan); border-color: transparent; color: var(--on-accent);
   }
-  .carousel__edge:active:not(:disabled) { transform: scale(0.92); }
+  .carousel__edge:active:not(:disabled) { transform: translateY(-50%) scale(0.92); }
   .carousel__edge:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
 }
 
