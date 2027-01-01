@@ -492,6 +492,7 @@
   const nextBtns = $$('[data-dir="1"]');
   let cards = [];
   let cardVideoObserver = null;
+  let spacer = null;
 
   const badgesHTML = (stack, limit = Infinity) => {
     const shown = stack.slice(0, limit);
@@ -557,7 +558,24 @@
       dot.addEventListener('click', () => goTo(i));
       dotsWrap.append(dot);
     });
+    // Trailing spacer so on wide screens every card can be scrolled to the
+    // left edge (otherwise the last cards would share one scroll position).
+    spacer = document.createElement('div');
+    spacer.className = 'carousel__spacer';
+    spacer.setAttribute('aria-hidden', 'true');
+    track.append(spacer);
     cards = $$('.card', track);
+    updateSpacer();
+  }
+
+  function updateSpacer() {
+    if (!spacer || !cards.length) return;
+    const cs = getComputedStyle(track);
+    const padL = parseFloat(cs.paddingLeft) || 0;
+    const padR = parseFloat(cs.paddingRight) || 0;
+    const cardW = cards[0].getBoundingClientRect().width;
+    const need = Math.max(0, track.clientWidth - cardW - padL - padR);
+    spacer.style.flexBasis = `${need}px`;
   }
 
   function setupCardVideoObserver() {
@@ -656,7 +674,8 @@
 
     navTimer = setTimeout(() => {
       navigating = false;
-      activeIndex = currentIndex();
+      // Keep the chosen index — never re-derive it from a clamped scroll
+      // position, which would jump to the last project on wide screens.
       syncControls(activeIndex);
     }, 120);
   }
@@ -716,7 +735,11 @@
         ticking = false;
       });
     }, { passive: true });
-    window.addEventListener('resize', () => syncControls(navigating ? activeIndex : currentIndex()));
+    window.addEventListener('resize', () => {
+      updateSpacer();
+      if (!navigating) activeIndex = currentIndex();
+      syncControls(activeIndex);
+    });
 
     track.addEventListener('animationend', (e) => {
       if (e.animationName === 'carousel-nudge') cancelCarouselNudge();

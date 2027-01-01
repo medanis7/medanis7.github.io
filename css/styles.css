@@ -484,6 +484,7 @@ a { color: inherit; }
   50% { transform: translateX(calc(-1 * var(--nudge))); }
   100% { transform: translateX(0); }
 }
+.carousel__spacer { flex: 0 0 0; width: 0; height: 0; pointer-events: none; }
 .carousel__track::-webkit-scrollbar { display: none; }
 .carousel__track.is-dragging { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; user-select: none; }
 .carousel__track:focus-visible { outline-offset: -2px; }
