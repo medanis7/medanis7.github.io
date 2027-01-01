@@ -643,10 +643,25 @@
     if (!cards.length) return;
     const idx = Math.max(0, Math.min(cards.length - 1, i));
     activeIndex = idx;
-    programmatic = behavior !== 'auto';
-    track.scrollTo({ left: cardLeft(idx), behavior });
     clearTimeout(settleTimer);
-    if (programmatic) settleTimer = setTimeout(settleScroll, 700);
+
+    // Touch devices: jump straight to the project with snapping paused, so
+    // the browser can never snap back to the card we just left.
+    const instant = behavior === 'auto' || touchLike.matches;
+    if (instant) {
+      programmatic = false;
+      track.classList.add('is-snap-off');
+      track.scrollLeft = cardLeft(idx);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        track.classList.remove('is-snap-off');
+        settleScroll();
+      }));
+      return;
+    }
+
+    programmatic = true;
+    track.scrollTo({ left: cardLeft(idx), behavior });
+    settleTimer = setTimeout(settleScroll, 700);
   }
 
   function syncControls() {
