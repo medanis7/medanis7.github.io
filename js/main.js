@@ -668,7 +668,9 @@
   function stepCarousel(dir) {
     if (!cards.length) return;
     const n = cards.length;
-    const base = programmatic ? activeIndex : currentIndex();
+    // activeIndex is always kept up to date, so Previous/Next never depend
+    // on a mid-scroll position.
+    const base = Math.max(0, Math.min(n - 1, activeIndex));
     goTo(((base + dir) % n + n) % n);
   }
 
@@ -714,7 +716,11 @@
       stopCarouselHint();
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(() => { syncControls(); ticking = false; });
+      requestAnimationFrame(() => {
+        if (!programmatic) activeIndex = currentIndex();
+        syncControls();
+        ticking = false;
+      });
     }, { passive: true });
     window.addEventListener('resize', syncControls);
 
@@ -744,15 +750,19 @@
     // Bind both click and touch pointerup (deduplicated) so a tap always
     // registers, even if the browser delays or swallows the synthetic click.
     const bindStep = (btn, dir) => {
-      let touchHandledAt = -1000;
+      let pointerHandledAt = -1000;
       const fire = (e) => {
-        if (e.type === 'pointerup') {
+        if (e.type === 'pointerdown') {
+          // Desktop mouse: act on press so the button works even if the
+          // click event is cancelled by anything.
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          pointerHandledAt = performance.now();
+        } else if (e.type === 'pointerup') {
           if (e.pointerType === 'mouse') return;
-          touchHandledAt = performance.now();
-        } else if (performance.now() - touchHandledAt < 400) {
-          // Ignore the synthetic click that follows a handled touch tap,
-          // without ever blocking a separate tap/click.
-          touchHandledAt = -1000;
+          pointerHandledAt = performance.now();
+        } else if (performance.now() - pointerHandledAt < 800) {
+          // Ignore the synthetic click that follows a handled pointer event.
+          pointerHandledAt = -1000;
           return;
         }
         if (e.cancelable) e.preventDefault();
@@ -760,8 +770,9 @@
         stopCarouselHint();
         stepCarousel(dir);
       };
-      btn.addEventListener('click', fire);
+      btn.addEventListener('pointerdown', fire);
       btn.addEventListener('pointerup', fire);
+      btn.addEventListener('click', fire);
     };
     prevBtns.forEach((btn) => bindStep(btn, -1));
     nextBtns.forEach((btn) => bindStep(btn, 1));
