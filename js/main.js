@@ -636,9 +636,15 @@
   function syncControls() {
     const idx = currentIndex();
     $$('.dot', dotsWrap).forEach((d, i) => d.setAttribute('aria-current', String(i === idx)));
-    const hasMore = track.scrollLeft < track.scrollWidth - track.clientWidth - 4;
-    prevBtns.forEach((btn) => { btn.disabled = track.scrollLeft <= 4; });
-    nextBtns.forEach((btn) => { btn.disabled = !hasMore; });
+    // Arrows wrap around, so they always stay usable.
+    prevBtns.forEach((btn) => { btn.disabled = false; });
+    nextBtns.forEach((btn) => { btn.disabled = false; });
+  }
+
+  function stepCarousel(dir) {
+    if (!cards.length) return;
+    const n = cards.length;
+    goTo((currentIndex() + dir + n) % n);
   }
 
   function renderProjects() {
@@ -700,15 +706,15 @@
     }, { threshold: 0.15 });
     nudgeObserver.observe(track);
 
-    prevBtns.forEach((btn) => btn.addEventListener('click', () => { stopCarouselHint(); goTo(currentIndex() - 1); }));
-    nextBtns.forEach((btn) => btn.addEventListener('click', () => { stopCarouselHint(); goTo(currentIndex() + 1); }));
+    prevBtns.forEach((btn) => btn.addEventListener('click', () => { stopCarouselHint(); stepCarousel(-1); }));
+    nextBtns.forEach((btn) => btn.addEventListener('click', () => { stopCarouselHint(); stepCarousel(1); }));
 
     track.addEventListener('keydown', (e) => {
       if (e.target !== track) return;
       cancelCarouselNudge();
       stopCarouselHint();
-      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(currentIndex() + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(currentIndex() - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); stepCarousel(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepCarousel(-1); }
     });
 
     // Mouse drag (touch and trackpads already scroll natively)

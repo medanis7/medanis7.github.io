@@ -455,7 +455,7 @@ a { color: inherit; }
 
 .carousel { position: relative; }
 .carousel__track {
-  --nudge: clamp(72px, 14vw, 168px);
+  --nudge: clamp(32px, 6vw, 72px);
   position: relative;
   display: flex; gap: 1.25rem;
   padding: 0.5rem var(--gutter) 1.5rem;
@@ -478,12 +478,13 @@ a { color: inherit; }
   .carousel__track.is-nudging { animation: none; transform: none; }
 }
 .carousel__track.is-nudging {
-  animation: carousel-nudge 2.4s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  animation: carousel-nudge 1.5s cubic-bezier(0.22, 0.8, 0.3, 1) both;
   will-change: transform;
 }
 @keyframes carousel-nudge {
   0% { transform: translateX(0); }
-  18%, 56% { transform: translateX(calc(-1 * var(--nudge))); }
+  22% { transform: translateX(calc(-1 * var(--nudge))); }
+  50% { transform: translateX(calc(-1 * var(--nudge))); }
   100% { transform: translateX(0); }
 }
 .carousel__track::-webkit-scrollbar { display: none; }
@@ -523,7 +524,7 @@ a { color: inherit; }
 .carousel__edge { display: none; }
 @keyframes arrow-hint {
   0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(4px); }
+  50% { transform: translateX(2px); }
 }
 
 .card {
