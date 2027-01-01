@@ -463,18 +463,15 @@ a { color: inherit; }
   overflow-x: auto; overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
-  scroll-snap-type: x mandatory;
+  /* No scroll snapping on the projects track: arrows move exactly one
+     card and nothing can snap the track back to the previous card. */
+  scroll-snap-type: none;
   scrollbar-width: none;
   cursor: grab;
 }
 
-/* Touch devices: free, responsive swiping — mandatory snap + nudge
-   transforms made the first vertical scroll feel stuck. */
+/* Touch devices: keep the arrow hint only, no whole-track nudge. */
 @media (hover: none), (pointer: coarse) {
-  .carousel__track {
-    scroll-snap-type: x proximity;
-    touch-action: pan-y pan-x;
-  }
   .carousel__track.is-nudging { animation: none; transform: none; }
 }
 .carousel__track.is-nudging {
@@ -487,7 +484,6 @@ a { color: inherit; }
   50% { transform: translateX(calc(-1 * var(--nudge))); }
   100% { transform: translateX(0); }
 }
-.carousel__track.is-snap-off { scroll-snap-type: none; }
 .carousel__track::-webkit-scrollbar { display: none; }
 .carousel__track.is-dragging { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; user-select: none; }
 .carousel__track:focus-visible { outline-offset: -2px; }

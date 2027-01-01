@@ -627,51 +627,43 @@
     return best;
   }
 
-  // Remembers the project we're heading to so a quick Prev tap right after
-  // Next still goes back one project even while the smooth scroll is running.
+  // Single source of truth for the current project. Arrows always step
+  // from this index, and the track has no scroll-snap, so nothing can pull
+  // it back to the project we just left.
   let activeIndex = 0;
-  let programmatic = false;
-  let settleTimer = 0;
+  let navigating = false;
+  let navTimer = 0;
 
-  function settleScroll() {
-    programmatic = false;
-    if (cards.length) activeIndex = currentIndex();
-    syncControls();
-  }
-
-  function goTo(i) {
-    if (!cards.length) return;
-    const idx = Math.max(0, Math.min(cards.length - 1, i));
-    activeIndex = idx;
-    programmatic = false;
-    clearTimeout(settleTimer);
-
-    // Always jump instantly with snapping paused, then restore snapping.
-    // This works identically on every device and can never be pulled back
-    // to the card we just left (e.g. Previous from the last project).
-    track.classList.add('is-snap-off');
-    track.scrollLeft = cardLeft(idx);
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      track.classList.remove('is-snap-off');
-      settleScroll();
-    }));
-  }
-
-  function syncControls() {
-    const idx = currentIndex();
+  function syncControls(idx = activeIndex) {
     $$('.dot', dotsWrap).forEach((d, i) => d.setAttribute('aria-current', String(i === idx)));
-    // Arrows wrap around, so they always stay usable.
+    // Arrows wrap around, so they are never disabled.
     prevBtns.forEach((btn) => { btn.disabled = false; });
     nextBtns.forEach((btn) => { btn.disabled = false; });
   }
 
-  function stepCarousel(dir) {
+  function goTo(i) {
     if (!cards.length) return;
     const n = cards.length;
-    // activeIndex is always kept up to date, so Previous/Next never depend
-    // on a mid-scroll position.
-    const base = Math.max(0, Math.min(n - 1, activeIndex));
-    goTo(((base + dir) % n + n) % n);
+    const idx = ((Math.trunc(i) % n) + n) % n;
+    activeIndex = idx;
+    navigating = true;
+    clearTimeout(navTimer);
+
+    const max = Math.max(0, track.scrollWidth - track.clientWidth);
+    const left = Math.min(Math.max(0, cardLeft(idx)), max);
+    track.scrollLeft = left;
+    syncControls(idx);
+
+    navTimer = setTimeout(() => {
+      navigating = false;
+      activeIndex = currentIndex();
+      syncControls(activeIndex);
+    }, 120);
+  }
+
+  function stepCarousel(dir) {
+    if (!cards.length) return;
+    goTo(activeIndex + dir);
   }
 
   function renderProjects() {
@@ -679,9 +671,9 @@
     buildCards();
     setupCardVideoObserver();
     activeIndex = Math.max(0, Math.min(cards.length - 1, idx));
-    programmatic = false;
-    syncControls();
-    if (idx) requestAnimationFrame(() => goTo(idx, 'auto'));
+    navigating = false;
+    syncControls(activeIndex);
+    if (idx) requestAnimationFrame(() => goTo(idx));
   }
 
   let nudgedOnce = false;
@@ -717,25 +709,22 @@
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
-        if (!programmatic) activeIndex = currentIndex();
-        syncControls();
+        if (!navigating) {
+          activeIndex = currentIndex();
+          syncControls(activeIndex);
+        }
         ticking = false;
       });
     }, { passive: true });
-    window.addEventListener('resize', syncControls);
+    window.addEventListener('resize', () => syncControls(navigating ? activeIndex : currentIndex()));
 
     track.addEventListener('animationend', (e) => {
       if (e.animationName === 'carousel-nudge') cancelCarouselNudge();
     });
-    track.addEventListener('scrollend', () => {
-      if (programmatic) settleScroll();
-    });
     track.addEventListener('pointerdown', () => {
-      programmatic = false;
       cancelCarouselNudge();
       stopCarouselHint();
     }, { passive: true });
-    track.addEventListener('touchstart', () => { programmatic = false; }, { passive: true });
     track.addEventListener('wheel', cancelCarouselNudge, { passive: true });
 
     const nudgeObserver = new IntersectionObserver((entries) => {
@@ -747,32 +736,15 @@
     }, { threshold: 0.15 });
     nudgeObserver.observe(track);
 
-    // Bind both click and touch pointerup (deduplicated) so a tap always
-    // registers, even if the browser delays or swallows the synthetic click.
+    // One plain click handler per arrow button (native keyboard activation
+    // included). No pointer/click mixing that could double-fire or skip.
     const bindStep = (btn, dir) => {
-      let pointerHandledAt = -1000;
-      const fire = (e) => {
-        if (e.type === 'pointerdown') {
-          // Desktop mouse: act on press so the button works even if the
-          // click event is cancelled by anything.
-          if (e.pointerType !== 'mouse' || e.button !== 0) return;
-          pointerHandledAt = performance.now();
-        } else if (e.type === 'pointerup') {
-          if (e.pointerType === 'mouse') return;
-          pointerHandledAt = performance.now();
-        } else if (performance.now() - pointerHandledAt < 800) {
-          // Ignore the synthetic click that follows a handled pointer event.
-          pointerHandledAt = -1000;
-          return;
-        }
-        if (e.cancelable) e.preventDefault();
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
         e.stopPropagation();
         stopCarouselHint();
         stepCarousel(dir);
-      };
-      btn.addEventListener('pointerdown', fire);
-      btn.addEventListener('pointerup', fire);
-      btn.addEventListener('click', fire);
+      });
     };
     prevBtns.forEach((btn) => bindStep(btn, -1));
     nextBtns.forEach((btn) => bindStep(btn, 1));
@@ -812,7 +784,7 @@
     }, true);
     track.addEventListener('dragstart', (e) => e.preventDefault());
 
-    syncControls();
+    syncControls(activeIndex);
   }
 
   /* ---------------------------------------------------------
